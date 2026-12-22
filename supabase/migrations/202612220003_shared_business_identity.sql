@@ -133,3 +133,14 @@ create policy "claimants can withdraw pending claims"
 
 -- Profile and membership writes are reserved for trusted server-side
 -- moderation/admin workflows. Do not expose the service-role key in clients.
+
+-- Community members may submit a new business profile for moderation.
+-- Only pending, unverified records owned by the submitting account are allowed.
+drop policy if exists "users can suggest pending business profiles" on public.business_profiles;
+create policy "users can suggest pending business profiles"
+  on public.business_profiles for insert to authenticated
+  with check (
+    created_by = auth.uid()
+    and listing_status = 'pending'
+    and verification_status = 'unverified'
+  );
