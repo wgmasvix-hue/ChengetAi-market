@@ -1,4 +1,42 @@
 import type { Metadata } from 'next';
 import './globals.css';
-export const metadata: Metadata = { title: 'ChengetAi Market | Find local businesses', description: 'Discover local businesses around Domboshava.' };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body>{children}</body></html>; }
+
+export const metadata: Metadata = {
+  title: {
+    default: 'ChengetAi Market | Domboshava Local Business Directory & Marketplace',
+    template: '%s | ChengetAi Market',
+  },
+  description: 'Discover shops, markets, services, products and local sellers across Domboshava, Zimbabwe. Explore Showground, Chirodzero, Mungate, Mverechena and nearby communities.',
+  applicationName: 'ChengetAi Market',
+  category: 'local business directory',
+  keywords: [
+    'Domboshava businesses',
+    'Domboshava marketplace',
+    'Showground shops',
+    'Chirodzero businesses',
+    'Mungate businesses',
+    'Mverechena shops',
+    'Zimbabwe local marketplace',
+    'local products and services',
+  ],
+  openGraph: {
+    title: 'ChengetAi Market | Find local businesses and services',
+    description: 'Discover local shops, markets, products and services around Domboshava, Zimbabwe.',
+    type: 'website',
+    locale: 'en_ZW',
+    siteName: 'ChengetAi Market',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'ChengetAi Market | Domboshava',
+    description: 'Discover local businesses, products and services around Domboshava, Zimbabwe.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en-ZW"><body>{children}</body></html>;
+}
