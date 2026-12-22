@@ -22,11 +22,24 @@ export async function POST(request: NextRequest) {
   lookupUrl.searchParams.set('listing_status', 'eq.published');
   const lookup = await fetch(lookupUrl, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
   const matches = await lookup.json().catch(() => []);
-  if (!lookup.ok || !Array.isArray(matches) || matches.length !== 1) return NextResponse.json({ error: matches?.length > 1 ? 'More than one matching business was found. Please contact support to avoid claiming the wrong listing.' : 'This directory listing has not yet been registered as a published business profile. Submit a business suggestion or contact support.' }, { status: 404 });
+  if (!lookup.ok || !Array.isArray(matches) || matches.length > 1) return NextResponse.json({ error: 'We could not identify one unique business profile. Please contact support so the listing can be checked without creating a duplicate.' }, { status: 409 });
+  let businessId = matches[0]?.id as string | undefined;
+  if (!businessId) {
+    const slug = body.business_name.trim().toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0,80) + '-' + crypto.randomUUID().slice(0,8);
+    const created = await fetch(`${url}/rest/v1/business_profiles`, {
+      method: 'POST',
+      headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
+      body: JSON.stringify({ slug, name: body.business_name.trim(), category: typeof body.category === 'string' ? body.category : 'Other', area: body.area.trim(), listing_status: 'pending', verification_status: 'unverified', created_by: user.id }),
+      cache: 'no-store',
+    });
+    const createdRows = await created.json().catch(() => []);
+    if (!created.ok || !Array.isArray(createdRows) || !createdRows[0]?.id) return NextResponse.json({ error: 'We could not create a review record for this listing. Please try again or contact support.' }, { status: created.status || 500 });
+    businessId = createdRows[0].id;
+  }
   const result = await fetch(`${url}/rest/v1/business_claims`, {
     method: 'POST',
     headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
-    body: JSON.stringify({ business_id: matches[0].id, claimant_id: user.id, claimant_name: body.claimant_name.trim(), claimant_phone: body.claimant_phone.trim(), claimant_role: body.claimant_role, evidence_note: typeof body.evidence_note === 'string' ? body.evidence_note.trim().slice(0,2000) : null, phone_verified_at: user.phone_confirmed_at ?? null, status: 'pending' }),
+    body: JSON.stringify({ business_id: businessId, claimant_id: user.id, claimant_name: body.claimant_name.trim(), claimant_phone: body.claimant_phone.trim(), claimant_role: body.claimant_role, evidence_note: typeof body.evidence_note === 'string' ? body.evidence_note.trim().slice(0,2000) : null, phone_verified_at: user.phone_confirmed_at ?? null, status: 'pending' }),
     cache: 'no-store',
   });
   const data = await result.json().catch(() => ({}));
