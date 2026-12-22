@@ -144,3 +144,12 @@ create policy "users can suggest pending business profiles"
     and listing_status = 'pending'
     and verification_status = 'unverified'
   );
+
+-- Prevent duplicate business identities in the same neighbourhood.
+create unique index if not exists business_profiles_name_area_unique
+  on public.business_profiles (lower(trim(name)), lower(trim(area)));
+
+drop policy if exists "creators can view own pending business profiles" on public.business_profiles;
+create policy "creators can view own pending business profiles"
+  on public.business_profiles for select to authenticated
+  using (created_by = auth.uid() and listing_status = 'pending');
