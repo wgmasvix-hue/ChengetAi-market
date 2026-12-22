@@ -25,6 +25,17 @@ export async function POST(request: NextRequest) {
   if (!lookup.ok || !Array.isArray(matches) || matches.length > 1) return NextResponse.json({ error: 'We could not identify one unique business profile. Please contact support so the listing can be checked without creating a duplicate.' }, { status: 409 });
   let businessId = matches[0]?.id as string | undefined;
   if (!businessId) {
+    const pendingUrl = new URL(`${url}/rest/v1/business_profiles`);
+    pendingUrl.searchParams.set('select', 'id');
+    pendingUrl.searchParams.set('name', `eq.${body.business_name.trim()}`);
+    pendingUrl.searchParams.set('area', `eq.${body.area.trim()}`);
+    pendingUrl.searchParams.set('listing_status', 'eq.pending');
+    pendingUrl.searchParams.set('created_by', `eq.${user.id}`);
+    const pendingResponse = await fetch(pendingUrl, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const pendingRows = await pendingResponse.json().catch(() => []);
+    if (pendingResponse.ok && Array.isArray(pendingRows) && pendingRows.length === 1) businessId = pendingRows[0].id;
+  }
+  if (!businessId) {
     const slug = body.business_name.trim().toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0,80) + '-' + crypto.randomUUID().slice(0,8);
     const created = await fetch(`${url}/rest/v1/business_profiles`, {
       method: 'POST',
