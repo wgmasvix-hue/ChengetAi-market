@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   const authorization = request.headers.get('authorization');
   if (!authorization?.startsWith('Bearer ')) return NextResponse.json({ error: 'Sign in with your verified phone number first.' }, { status: 401 });
   const token = authorization.slice(7);
-  const auth = await fetch(\`\${url}/auth/v1/user\`, { headers: { apikey: anonKey, authorization: \`Bearer \${token}\` }, cache: 'no-store' });
+  const auth = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
   if (!auth.ok) return NextResponse.json({ error: 'Your session is invalid or expired. Please verify your phone again.' }, { status: 401 });
   const user = await auth.json();
   const body = await request.json().catch(() => null);
@@ -25,12 +25,12 @@ export async function POST(request: NextRequest) {
 
   const businessName = body.business_name.trim();
   const area = body.area.trim();
-  const lookupUrl = new URL(\`\${url}/rest/v1/business_profiles\`);
+  const lookupUrl = new URL(`${url}/rest/v1/business_profiles`);
   lookupUrl.searchParams.set('select', 'id');
-  lookupUrl.searchParams.set('name', \`eq.\${businessName}\`);
-  lookupUrl.searchParams.set('area', \`eq.\${area}\`);
+  lookupUrl.searchParams.set('name', `eq.${businessName}`);
+  lookupUrl.searchParams.set('area', `eq.${area}`);
   lookupUrl.searchParams.set('listing_status', 'eq.published');
-  const lookup = await fetch(lookupUrl, { headers: { apikey: anonKey, authorization: \`Bearer \${token}\` }, cache: 'no-store' });
+  const lookup = await fetch(lookupUrl, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
   const matches = await lookup.json().catch(() => []);
   if (!lookup.ok || !Array.isArray(matches) || matches.length > 1) {
     return NextResponse.json({ error: 'We could not identify one unique business profile. Please contact support so the listing can be checked without creating a duplicate.' }, { status: 409 });
@@ -38,22 +38,22 @@ export async function POST(request: NextRequest) {
 
   let businessId = matches[0]?.id as string | undefined;
   if (!businessId) {
-    const pendingUrl = new URL(\`\${url}/rest/v1/business_profiles\`);
+    const pendingUrl = new URL(`${url}/rest/v1/business_profiles`);
     pendingUrl.searchParams.set('select', 'id');
-    pendingUrl.searchParams.set('name', \`eq.\${businessName}\`);
-    pendingUrl.searchParams.set('area', \`eq.\${area}\`);
+    pendingUrl.searchParams.set('name', `eq.${businessName}`);
+    pendingUrl.searchParams.set('area', `eq.${area}`);
     pendingUrl.searchParams.set('listing_status', 'eq.pending');
-    pendingUrl.searchParams.set('created_by', \`eq.\${user.id}\`);
-    const pendingResponse = await fetch(pendingUrl, { headers: { apikey: anonKey, authorization: \`Bearer \${token}\` }, cache: 'no-store' });
+    pendingUrl.searchParams.set('created_by', `eq.${user.id}`);
+    const pendingResponse = await fetch(pendingUrl, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
     const pendingRows = await pendingResponse.json().catch(() => []);
     if (pendingResponse.ok && Array.isArray(pendingRows) && pendingRows.length === 1) businessId = pendingRows[0].id;
   }
 
   if (!businessId) {
     const slug = businessName.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) + '-' + crypto.randomUUID().slice(0, 8);
-    const created = await fetch(\`\${url}/rest/v1/business_profiles\`, {
+    const created = await fetch(`${url}/rest/v1/business_profiles`, {
       method: 'POST',
-      headers: { apikey: anonKey, authorization: \`Bearer \${token}\`, 'content-type': 'application/json', prefer: 'return=representation' },
+      headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
       body: JSON.stringify({ slug, name: businessName, category: typeof body.category === 'string' ? body.category : 'Other', area, listing_status: 'pending', verification_status: 'unverified', created_by: user.id }),
       cache: 'no-store',
     });
@@ -65,9 +65,9 @@ export async function POST(request: NextRequest) {
     businessId = createdRows[0].id;
   }
 
-  const result = await fetch(\`\${url}/rest/v1/business_claims\`, {
+  const result = await fetch(`${url}/rest/v1/business_claims`, {
     method: 'POST',
-    headers: { apikey: anonKey, authorization: \`Bearer \${token}\`, 'content-type': 'application/json', prefer: 'return=representation' },
+    headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
     body: JSON.stringify({
       business_id: businessId,
       claimant_id: user.id,
