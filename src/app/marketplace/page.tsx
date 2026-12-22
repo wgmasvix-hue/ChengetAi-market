@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,ArrowUpRight,Search,Plus,MapPin,Tag,SlidersHorizontal,Package,ShoppingBag,Store,MessageCircle,Heart,Clock3,ShieldCheck,X,ImagePlus,Filter} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Search,Plus,MapPin,SlidersHorizontal,Package,ShoppingBag,Heart,ShieldCheck,X,Filter} from 'lucide-react';
 
 type Listing={id:number;title:string;category:string;price:string;area:string;condition:string;description:string;seller:string;type:'product'|'service';status:'sample'|'community';};
 const examples:Listing[]=[
