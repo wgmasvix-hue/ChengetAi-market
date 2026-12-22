@@ -33,9 +33,37 @@ const data:Biz[]=[
 {name:'Tred Rite Three',hub:'Mverechena',cat:'Groceries & retail',detail:'Zimbiru Business Centre',source:'Merchant register'},
 {name:'Tred Rite Two',hub:'Mverechena',cat:'Groceries & retail',detail:'Zimbiru Business Centre',source:'Merchant register'},
 {name:'ARTGALZIM Center Domboshava',hub:'Mverechena',cat:'Arts & crafts',detail:'Mverechena Business Centre, Domboshawa Road',phone:'+263 77 633 0869',source:'Public listing'},
-{name:'Mataruse Shopping Complex',hub:'Mverechena',cat:'Shopping centres',detail:'Domboshawa Road · tenants not confirmed',source:'Public place listing'}];
-const hubs=['All areas','Showground','Mungate','Mverechena'];
-const cats=['All categories','Groceries & retail','Markets & produce','Health & wellness','Agriculture','Hardware & building','Food & drink','Shopping centres','Services','Arts & crafts'];
+{name:'Mataruse Shopping Complex',hub:'Mverechena',cat:'Shopping centres',detail:'Domboshawa Road · tenants not confirmed',source:'Public place listing'}
+{name:'Nash Grocery and Butchery',hub:'Showground',cat:'Groceries & retail',detail:'Shop 34, Chirodzero Business Centre',source:'Public business listing · owner confirmation needed'},
+{name:'Gutsa Shopping Centre',hub:'Showground',cat:'Shopping centres',detail:'Gutsa / Showground area · individual tenants not listed',source:'Public place listing'},
+{name:'Denda Shopping Centre',hub:'Other Domboshava',cat:'Shopping centres',detail:'Denda growth point · individual tenants not listed',source:'Public place listing'},
+{name:'Shumba Shopping Centre',hub:'Other Domboshava',cat:'Shopping centres',detail:'Domboshawa · individual tenants not listed',source:'Public place listing'},
+{name:'Mungate Business Centre',hub:'Mungate',cat:'Shopping centres',detail:'Mungate Village, Domboshava Road',source:'Public place listing'},
+{name:'Profeeds Domboshava',hub:'Showground',cat:'Agriculture',detail:'Stand 48, Chirodzero',source:'Bank merchant register · owner confirmation needed'},
+{name:'Gift Chari Munatswa',hub:'Showground',cat:'Services',detail:'Chirodzero Shopping Centre · business category to confirm',source:'Bank merchant register · owner confirmation needed'},
+{name:'M. Nthlula Investments',hub:'Showground',cat:'Services',detail:'Chirodzero Business Centre · service category to confirm',source:'Bank merchant register · owner confirmation needed'},
+{name:'Tapiwa Sawaje',hub:'Showground',cat:'Services',detail:'Stand 69, Chirodzero Business Centre · business category to confirm',source:'Bank merchant register · owner confirmation needed'},
+{name:'Zvorwadza Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Gukwe Village, Domboshava Business Centre',source:'Bank merchant register · owner confirmation needed'},
+{name:'Cheapest Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Parirewa Village, Domboshava',source:'Bank merchant register · owner confirmation needed'},
+{name:'Yako Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Mudzimu Village, Domboshava',source:'Bank merchant register · owner confirmation needed'},
+{name:'Super Cheap Groceries',hub:'Other Domboshava',cat:'Groceries & retail',detail:'Marove Village, Ward 4',source:'Bank merchant register · owner confirmation needed'},
+{name:'Chikohora Kitchen Boutique',hub:'Other Domboshava',cat:'Food & drink',detail:'Gukwe Village',source:'Bank merchant register · owner confirmation needed'},
+{name:'Chiroodza Clothing Shop',hub:'Other Domboshava',cat:'Groceries & retail',detail:'Near Parirewa High School',source:'Bank merchant register · owner confirmation needed'},
+{name:'Zambezi Link Investments',hub:'Other Domboshava',cat:'Services',detail:'Stand 103, Town Centre · service category to confirm',source:'Bank merchant register · owner confirmation needed'},
+{name:'Leeroy Murape',hub:'Mungate',cat:'Services',detail:'Mungate Village · trading name and service to confirm',source:'Bank merchant register · owner confirmation needed'},
+{name:'Cave Affair',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Domboshava Caves area · restaurant and hospitality venue',source:'OpenStreetMap / public listing'},
+{name:'Pasichigare Resort',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Nyamande area, Domboshava',phone:'+263 713 939 288',source:'Public tourism listing'},
+{name:'Basecamp Domboshava',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Domboshava · hiking, camping and guided outdoor experiences',source:'Official business website'},
+{name:'Domboshava Caves and National Monument',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Heritage and rock-art attraction · visitor details should be confirmed',source:'Public tourism listing'},
+{name:'Domboshava Training Centre',hub:'Other Domboshava',cat:'Education & community',detail:'Domboshava area',source:'Open map listing'},
+{name:'Happy Friends School',hub:'Other Domboshava',cat:'Education & community',detail:'Domboshava area',source:'Open map listing'},
+{name:'Chogugudza School',hub:'Other Domboshava',cat:'Education & community',detail:'Chogugudza Village, Domboshava',source:'Public geographic reference'},
+{name:'Zimbiru Primary School',hub:'Mverechena',cat:'Education & community',detail:'Zimbiru Village, near Mverechena',source:'Public geographic reference'},
+{name:'Parirewa Primary School',hub:'Other Domboshava',cat:'Education & community',detail:'Parirewa Village, Domboshava',source:'Public geographic reference'},
+{name:'Parirewa Secondary School',hub:'Other Domboshava',cat:'Education & community',detail:'Parirewa Village, Domboshava',source:'Public geographic reference'}
+];
+const hubs=['All areas','Showground','Mungate','Mverechena','Other Domboshava'];
+const cats=['All categories','Groceries & retail','Markets & produce','Health & wellness','Agriculture','Hardware & building','Food & drink','Shopping centres','Services','Arts & crafts','Tourism & accommodation','Education & community'];
 export default function Home(){const[hub,setHub]=useState('All areas'),[cat,setCat]=useState('All categories'),[q,setQ]=useState(''),[view,setView]=useState<'list'|'map'>('list'),[claim,setClaim]=useState<Biz|null|undefined>(undefined),[menu,setMenu]=useState(false);
 const rows=useMemo(()=>data.filter(b=>(hub==='All areas'||b.hub===hub)&&(cat==='All categories'||b.cat===cat)&&(`${b.name} ${b.detail} ${b.cat}`.toLowerCase().includes(q.toLowerCase()))),[hub,cat,q]);
 return <main><header className="top"><a className="brand" href="#top"><i><Store/></i><span>ChengetAi <b>Market</b><small>LOCAL BUSINESSES. CLOSER TO YOU.</small></span></a><nav className={menu?'nav show':'nav'}><a href="#discover">Discover</a><a href="#how">How it works</a><a href="#community">Community</a></nav><button className="add" onClick={()=>setClaim(null)}><Plus size={16}/> Add your business</button><button className="hamb" onClick={()=>setMenu(!menu)}><Menu/></button></header>
