@@ -1,6 +1,6 @@
 'use client';
 import {useMemo,useState} from 'react';
-import BusinessSubmission from '@/components/business-submission';
+import BusinessSubmission from '../components/business-submission';
 import {Search,MapPin,Store,Menu,ArrowUpRight,ShieldCheck,Plus,SlidersHorizontal,Map,List,Navigation,ChevronDown,X,ShoppingBasket,CarFront} from 'lucide-react';
 type Biz={name:string;hub:string;cat:string;detail:string;source:string;phone?:string;description?:string;hours?:string;address?:string;rating?:string};
 const data:Biz[]=[
