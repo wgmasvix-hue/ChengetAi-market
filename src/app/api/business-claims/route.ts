@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) return NextResponse.json({ error: 'Your session is invalid or expired. Please verify your phone again.' }, { status: 401 });
   const user = await auth.json();
   const body = await request.json().catch(() => null);
-  if (!body || typeof body.business_name !== 'string' || typeof body.area !== 'string' || typeof body.claimant_name !== 'string' || typeof body.claimant_phone !== 'string' || !['owner','manager','authorized_representative'].includes(body.claimant_role)) {
+  if (!body || typeof body.business_name !== 'string' || body.business_name.trim().length < 2 || body.business_name.trim().length > 120 || typeof body.area !== 'string' || body.area.trim().length < 2 || typeof body.claimant_name !== 'string' || body.claimant_name.trim().length < 2 || body.claimant_name.trim().length > 120 || typeof body.claimant_phone !== 'string' || !/^\\+[1-9]\\d{7,14}$/.test(body.claimant_phone.trim()) || !['owner','manager','authorized_representative'].includes(body.claimant_role)) {
     return NextResponse.json({ error: 'Please provide the business and all required claimant details.' }, { status: 400 });
   }
   const lookupUrl = new URL(`${url}/rest/v1/business_profiles`);
@@ -54,6 +54,13 @@ export async function POST(request: NextRequest) {
     cache: 'no-store',
   });
   const data = await result.json().catch(() => ({}));
-  if (!result.ok) return NextResponse.json({ error: data.message || data.details || 'We could not submit this claim. Check whether this business has a published profile.' }, { status: result.status });
+  if (!result.ok) {
+    const duplicate = data.code === '23505';
+    return NextResponse.json({
+      error: duplicate
+        ? 'A claim for this business is already awaiting review. Please wait for the review or contact support.'
+        : data.message || data.details || 'We could not submit this claim. Check whether this business has a published profile.',
+    }, { status: duplicate ? 409 : result.status });
+  }
   return NextResponse.json({ ok: true, claim: data[0] ?? null });
 }
