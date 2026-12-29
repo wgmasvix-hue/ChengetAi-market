@@ -1,0 +1,73 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, MapPin, Store } from 'lucide-react';
+import BusinessDetails from '../../../components/business-details';
+import CategoryIcon from '../../../components/category-icon';
+import ClaimButton from '../../../components/claim-button';
+import ContactButtons from '../../../components/contact-buttons';
+import DealsSection from '../../../components/deals-section';
+import SaveButton from '../../../components/save-button';
+import ShareButtons from '../../../components/share-buttons';
+import { businesses, businessPath, businessPlace, businessUrl, findBusiness, slugOf } from '../../../lib/businesses';
+import { teamWhatsappHref } from '../../../lib/phone';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+export const generateStaticParams = () => businesses.map(b => ({ slug: slugOf(b) }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const business = findBusiness((await params).slug);
+  if (!business) return {};
+  const title = `${business.name}, ${businessPlace(business)}`;
+  const description = `${business.cat}. ${business.phone ? `Call ${business.phone}. ` : ''}${business.detail}.`;
+  return {
+    title, description,
+    alternates: { canonical: businessUrl(business) },
+    openGraph: { title, description, url: businessUrl(business), type: 'website', siteName: 'ChengetAi Market' },
+    twitter: { card: 'summary_large_image', title, description },
+    // Listings nobody can be reached on, some under a personal name, stay out
+    // of search engines until the business is confirmed.
+    robots: { index: Boolean(business.phone), follow: true },
+  };
+}
+
+export default async function BusinessPage({ params }: Props) {
+  const business = findBusiness((await params).slug);
+  if (!business) notFound();
+  const similar = businesses.filter(b => b !== business && b.cat === business.cat && b.phone)
+    .sort((a, b) => Number(b.hub === business.hub) - Number(a.hub === business.hub)).slice(0, 4);
+
+  return <>
+    <header className="top">
+      <Link className="brand" href="/"><i><Store/></i><span>ChengetAi Market</span></Link>
+      <Link className="text-button" href="/#directory"><ArrowLeft/> Directory</Link>
+    </header>
+    <main className="business">
+      <section className="band">
+        <div className="card-main">
+          <span className="card-icon"><CategoryIcon category={business.cat}/></span>
+          <div className="card-text">
+            <h1>{business.name}</h1>
+            <p>{business.cat} · {business.hub}</p>
+            <p className="card-place"><MapPin/> {business.detail}</p>
+          </div>
+          <SaveButton name={business.name}/>
+        </div>
+        {business.phone ? <ContactButtons name={business.name} phone={business.phone}/>
+          : <p className="notice"><span>We don&apos;t have a phone number for this business yet. <a href={teamWhatsappHref(`Hello, I have a phone number for ${business.name} (${business.hub}) on ChengetAi Market: `)} target="_blank" rel="noopener noreferrer">Send it to us on WhatsApp</a></span></p>}
+        <div className="card-details"><BusinessDetails business={business}/></div>
+        <h2>Share this business</h2>
+        <ShareButtons business={business}/>
+      </section>
+      <DealsSection business={business.name}/>
+      <section className="band">
+        <ClaimButton business={business}/>
+        {similar.length > 0 && <><h2>More in {business.cat}</h2>
+          <ul className="links">{similar.map(b => <li key={b.name}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span>{b.hub}</span></Link></li>)}</ul></>}
+      </section>
+    </main>
+    <footer className="band"><b>ChengetAi Market</b><span>Starting in Domboshava, Zimbabwe · © 2026</span></footer>
+  </>;
+}

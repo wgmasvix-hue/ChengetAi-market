@@ -2,16 +2,15 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import { Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, Store, X } from 'lucide-react';
-import BusinessCard, { categoryIcons } from '../components/business-card';
-import BusinessSubmission from '../components/business-submission';
+import BusinessCard from '../components/business-card';
+import CategoryIcon from '../components/category-icon';
 import DealsSection from '../components/deals-section';
 import RequestForm from '../components/request-form';
-import WhatsappSubmission from '../components/whatsapp-submission';
+import Submission from '../components/submission';
 import { areas, businesses, categories, type Business } from '../lib/businesses';
-import { onlineSubmissions, showPreviews } from '../lib/features';
+import { showPreviews } from '../lib/features';
 import { remember, useMemory } from '../lib/memory';
 
-const Submission = onlineSubmissions ? BusinessSubmission : WhatsappSubmission;
 const PAGE = 12;
 const searchText = new Map(businesses.map(b => [b.name, [b.name, b.cat, b.hub, b.detail, b.address, b.description].join(' ').toLowerCase()]));
 const byName = (names: string[]) => names.flatMap(name => businesses.find(b => b.name === name) ?? []);
@@ -27,7 +26,7 @@ export default function Home() {
   const [phoneOnly, setPhoneOnly] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [limit, setLimit] = useState(PAGE);
-  const [claim, setClaim] = useState<Business | null | undefined>(undefined);
+  const [adding, setAdding] = useState(false);
   const [request, setRequest] = useState<string | null>(null);
 
   const rows = useMemo(() => {
@@ -44,7 +43,7 @@ export default function Home() {
   const clearFilters = () => { setArea(''); setCategory(''); setPhoneOnly(false); setQuery(''); };
   const search = (e: FormEvent) => { e.preventDefault(); remember.searched(query); (document.activeElement as HTMLElement | null)?.blur(); goTo('all'); };
   const forget = () => { if (window.confirm('Forget your saved businesses, recent contacts, searches, area and name on this device?')) remember.forgetAll(); };
-  const card = (b: Business, hidden = false) => <BusinessCard key={b.name} business={b} saved={memory.saved.includes(b.name)} hidden={hidden} onClaim={() => setClaim(b)}/>;
+  const card = (b: Business, hidden = false) => <BusinessCard key={b.name} business={b} hidden={hidden}/>;
 
   return <>
     <a className="skip" href="#directory">Skip to the directory</a>
@@ -56,7 +55,7 @@ export default function Home() {
         <button onClick={() => setRequest('')}>Ask for something</button>
         {showPreviews && <><a href="/marketplace">Marketplace</a><a href="/rides">Rides</a></>}
       </nav>
-      <button className="button primary" onClick={() => setClaim(null)}><Plus/> Add a business</button>
+      <button className="button primary" onClick={() => setAdding(true)}><Plus/> Add a business</button>
     </header>
 
     <main id="top">
@@ -95,7 +94,7 @@ export default function Home() {
             {['', ...areas].map(x => <button key={x} aria-pressed={area === x} onClick={() => setArea(x)}>{x || 'All areas'}</button>)}
           </div>
           <div className="chips scroll" role="group" aria-label="Category">
-            {categories.map(x => { const Icon = categoryIcons[x]; return <button key={x} aria-pressed={category === x} onClick={() => pickCategory(category === x ? '' : x)}><Icon/> {x}</button>; })}
+            {categories.map(x => <button key={x} aria-pressed={category === x} onClick={() => pickCategory(category === x ? '' : x)}><CategoryIcon category={x}/> {x}</button>)}
           </div>
           <div className="toolbar">
             <b role="status">{rows.length} {rows.length === 1 ? 'business' : 'businesses'}{area && ` in ${area}`}</b>
@@ -122,7 +121,7 @@ export default function Home() {
 
       <section className="band help">
         <div><MessageCircleQuestion/><h2>Can&apos;t find what you need?</h2><p>Tell us the item or service and your budget. We&apos;ll ask local businesses for you on WhatsApp.</p><button className="button primary" onClick={() => setRequest('')}>Ask for something</button></div>
-        <div><Store/><h2>Own or know a business?</h2><p>Add it to the directory for free. If it&apos;s already listed, open its details to claim it.</p><button className="button" onClick={() => setClaim(null)}>Add a business</button></div>
+        <div><Store/><h2>Own or know a business?</h2><p>Add it to the directory for free. If it&apos;s already listed, open its details to claim it.</p><button className="button" onClick={() => setAdding(true)}>Add a business</button></div>
       </section>
     </main>
 
@@ -132,10 +131,10 @@ export default function Home() {
       <button aria-current={tab === 'all'} onClick={() => goTo('all')}><Store/> Directory</button>
       <button aria-current={tab === 'saved'} onClick={() => goTo('saved')}><Heart/> Saved{saved.length > 0 && ` (${saved.length})`}</button>
       <button onClick={() => setRequest('')}><MessageCircleQuestion/> Ask</button>
-      <button onClick={() => setClaim(null)}><Plus/> Add</button>
+      <button onClick={() => setAdding(true)}><Plus/> Add</button>
     </nav>
 
-    {claim !== undefined && <Submission business={claim} onClose={() => setClaim(undefined)}/>}
+    {adding && <Submission business={null} onClose={() => setAdding(false)}/>}
     {request !== null && <RequestForm item={request} area={area} onClose={() => setRequest(null)}/>}
   </>;
 }

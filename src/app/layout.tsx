@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/manrope';
 import './globals.css';
+import { siteUrl } from '../lib/site';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'ChengetAi Market | Domboshava Local Business Directory',
     template: '%s | ChengetAi Market',

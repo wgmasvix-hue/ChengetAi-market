@@ -1,6 +1,9 @@
+import { siteUrl } from './site';
+
 export type Business = {
   name: string; hub: string; cat: string; detail: string; source: string;
   phone?: string; description?: string; hours?: string; address?: string; rating?: string;
+  slug?: string; // set to the old address when renaming, so shared links keep working
 };
 
 export const areas = ['Showground', 'Mungate', 'Mverechena', 'Other Domboshava'];
@@ -70,3 +73,12 @@ export const businesses: Business[] = [
   {name:"Tiwie's Hardware",hub:'Showground',cat:'Hardware & building',detail:'53 Showground, Domboshava',phone:'+263 77 793 7543',address:'53 Showground, Domboshava',description:'Neighbourhood hardware shop for everyday repair and building needs. Public feedback describes friendly local service.',hours:'Listed Mon–Fri 07:00–18:00; Sat 07:00–18:00',rating:'4.0/5 (3 public reviews)',source:'Public map listing'},
   {name:'Raymond Marufu Grocery Stores',hub:'Other Domboshava',cat:'Groceries & retail',detail:'85WG+238, Domboshawa',phone:'+263 77 869 5609',address:'85WG+238, Domboshawa, Zimbabwe',description:'Local grocery/tuckshop-style store serving nearby households with everyday essentials. Public feedback is based on a small number of reviews.',hours:'Public listing hours appear inconsistent; call before visiting',rating:'5.0/5 (4 public reviews)',source:'Public map listing'}
 ];
+
+export const slugOf = (b: Business) => b.slug ?? b.name.toLowerCase().normalize('NFKD').replace(/['’\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const businessPath = (b: Business) => `/business/${slugOf(b)}`;
+export const businessUrl = (b: Business) => siteUrl + businessPath(b);
+export const businessPlace = (b: Business) => b.hub === 'Other Domboshava' ? 'Domboshava' : `${b.hub}, Domboshava`;
+
+const bySlug = new Map(businesses.map(b => [slugOf(b), b]));
+if (bySlug.size !== businesses.length) throw new Error('Two businesses share the same page address. Give one of them a different slug.');
+export const findBusiness = (slug: string) => bySlug.get(slug);
