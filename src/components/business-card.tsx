@@ -29,7 +29,7 @@ export default function BusinessCard({ business: b, hidden }: { business: Busine
       <BusinessDetails business={b}/>
       <div className="share">
         <Link className="button" href={businessPath(b)} prefetch={false}><Share2/> Open page to share</Link>
-        <ClaimButton business={b}/>
+        {!b.confirmed && <ClaimButton business={b}/>}
       </div>
     </div>}
   </li>;

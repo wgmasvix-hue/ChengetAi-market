@@ -9,16 +9,17 @@ import ContactButtons from '../../../components/contact-buttons';
 import DealsSection from '../../../components/deals-section';
 import SaveButton from '../../../components/save-button';
 import ShareButtons from '../../../components/share-buttons';
-import { businesses, businessPath, businessPlace, businessUrl, findBusiness, slugOf } from '../../../lib/businesses';
+import { businesses, businessPath, businessPlace, businessUrl, slugOf } from '../../../lib/businesses';
+import { loadBusinesses } from '../../../lib/directory';
 import { teamWhatsappHref } from '../../../lib/phone';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
 export const generateStaticParams = () => businesses.map(b => ({ slug: slugOf(b) }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const business = findBusiness((await params).slug);
+  const { slug } = await params;
+  const business = (await loadBusinesses()).find(b => slugOf(b) === slug);
   if (!business) return {};
   const title = `${business.name}, ${businessPlace(business)}`;
   const description = `${business.cat}. ${business.phone ? `Call ${business.phone}. ` : ''}${business.detail}.`;
@@ -34,9 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BusinessPage({ params }: Props) {
-  const business = findBusiness((await params).slug);
+  const { slug } = await params;
+  const all = await loadBusinesses();
+  const business = all.find(b => slugOf(b) === slug);
   if (!business) notFound();
-  const similar = businesses.filter(b => b !== business && b.cat === business.cat && b.phone)
+  const similar = all.filter(b => b !== business && b.cat === business.cat && b.phone)
     .sort((a, b) => Number(b.hub === business.hub) - Number(a.hub === business.hub)).slice(0, 4);
 
   return <>
@@ -61,11 +64,11 @@ export default async function BusinessPage({ params }: Props) {
         <h2>Share this business</h2>
         <ShareButtons business={business}/>
       </section>
-      <DealsSection business={business.name}/>
+      <DealsSection businesses={all} only={business}/>
       <section className="band">
-        <ClaimButton business={business}/>
+        {!business.confirmed && <ClaimButton business={business}/>}
         {similar.length > 0 && <><h2>More in {business.cat}</h2>
-          <ul className="links">{similar.map(b => <li key={b.name}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span>{b.hub}</span></Link></li>)}</ul></>}
+          <ul className="links">{similar.map(b => <li key={slugOf(b)}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span>{b.hub}</span></Link></li>)}</ul></>}
       </section>
     </main>
     <footer className="band"><b>ChengetAi Market</b><span>Starting in Domboshava, Zimbabwe · © 2026</span></footer>

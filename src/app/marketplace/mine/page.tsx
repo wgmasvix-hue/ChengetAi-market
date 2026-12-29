@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ItemCard from '../../../components/item-card';
 import { useSignIn } from '../../../components/sign-in';
-import { errorText, market, signOut, type MyItems } from '../../../lib/market';
+import { errorText, market, signOut, type MyBusiness, type MyItems } from '../../../lib/market';
 
 const tag = (text: string, tone = '') => <span className={`tag ${tone}`}>{text}</span>;
 
@@ -21,9 +21,16 @@ function biddingTag(x: MyItems['bidding'][number]) {
   return x.is_leading ? tag('You won', 'gold') : tag('Did not win', 'red');
 }
 
+function businessTag(x: MyBusiness) {
+  if (x.status === 'pending') return tag('Waiting for review', 'gold');
+  if (x.status === 'approved' || x.status === 'published') return x.slug ? tag('Approved') : tag('Taken down', 'red');
+  return x.status === 'archived' ? tag('Closed') : tag('Not approved', 'red');
+}
+
 export default function MinePage() {
   const { userId, signedIn, dialog } = useSignIn();
   const [mine, setMine] = useState<MyItems | null>(null);
+  const [businesses, setBusinesses] = useState<MyBusiness[]>([]);
   const [session, setSession] = useState<{ phone: string; is_moderator: boolean } | null>(null);
   const [error, setError] = useState('');
 
@@ -31,8 +38,9 @@ export default function MinePage() {
     let stale = false;
     setMine(null);
     setSession(null);
-    if (userId) Promise.all([market<MyItems>('mine'), market<{ phone: string; is_moderator: boolean }>('session')])
-      .then(([a, b]) => { if (!stale) { setMine(a); setSession(b); setError(''); } }, e => { if (!stale) setError(errorText(e)); });
+    setBusinesses([]);
+    if (userId) Promise.all([market<MyItems>('mine'), market<{ phone: string; is_moderator: boolean }>('session'), market<MyBusiness[]>('mine', {}, 'directory')])
+      .then(([a, b, c]) => { if (!stale) { setMine(a); setSession(b); setBusinesses(c); setError(''); } }, e => { if (!stale) setError(errorText(e)); });
     return () => { stale = true; };
   }, [userId]);
 
@@ -47,9 +55,12 @@ export default function MinePage() {
       <h2>Selling</h2>
       {mine.selling.length ? <ul className="items">{mine.selling.map(x => <ItemCard key={x.id} item={x} tag={sellingTag(x)}/>)}</ul> : <p className="lead">You are not selling anything yet.</p>}
       <Link className="button primary" href="/marketplace/sell">Sell something</Link>
+      {businesses.length > 0 && <><h2>Businesses</h2><ul className="cards">{businesses.map((x, i) => <li className="card" key={i}>
+        {businessTag(x)}<h3>{x.slug ? <Link href={`/business/${x.slug}`}>{x.name}</Link> : x.name}</h3>
+        <p>{x.kind === 'claim' ? 'Your claim' : 'Your suggestion'}{x.note && `: ${x.note}`}</p></li>)}</ul></>}
       <p className="lead">We do not send alerts yet, so check here to see if you were outbid or won.</p>
     </>}
-    <div className="share">{session?.is_moderator && <Link className="button" href="/marketplace/review">Review items</Link>}
+    <div className="share">{session?.is_moderator && <Link className="button" href="/marketplace/review">Review requests</Link>}
       <button className="text-button" onClick={signOut}>Sign out{session && ` (${session.phone})`}</button></div>
   </main>;
 }

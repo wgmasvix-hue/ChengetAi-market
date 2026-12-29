@@ -2,15 +2,8 @@
 
 import { FormEvent, ReactNode, useState, useSyncExternalStore } from 'react';
 import { errorText, sendCode, sessionUserId, subscribeSession, verifyCode } from '../lib/market';
+import { international } from '../lib/phone';
 import Dialog from './dialog';
-
-// Accepts 077…, 77…, 263… and +263….
-function international(input: string) {
-  const digits = input.replace(/\D/g, '').replace(/^00/, '');
-  if (input.trim().startsWith('+') || /^0{2}/.test(input.trim())) return `+${digits}`;
-  if (/^0?7\d{8}$/.test(digits)) return `+263${digits.replace(/^0/, '')}`;
-  return `+${digits}`;
-}
 
 function SignIn({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
   const [phone, setPhone] = useState('');

@@ -15,11 +15,15 @@ export async function POST(request: NextRequest) {
   if (!body || typeof body.name !== 'string' || body.name.trim().length < 2 || typeof body.category !== 'string' || typeof body.area !== 'string') {
     return NextResponse.json({ error: 'Business name, category and neighbourhood are required.' }, { status: 400 });
   }
+  if (!user?.phone_confirmed_at) return NextResponse.json({ error: 'Sign in with your verified phone number first.' }, { status: 401 });
+  const optional = (value: unknown, limit: number) => typeof value === 'string' && value.trim() ? value.trim().slice(0, limit) : null;
+  const phone = optional(body.phone, 30);
+  if (phone && !/^\+[1-9]\d{7,14}$/.test(phone)) return NextResponse.json({ error: 'Check the business phone number, for example 0771234567.' }, { status: 400 });
   const slug = body.name.trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0,80) + '-' + crypto.randomUUID().slice(0,8);
   const result = await fetch(`${url}/rest/v1/business_profiles`, {
     method: 'POST',
     headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
-    body: JSON.stringify({ slug, name: body.name.trim(), category: body.category, description: typeof body.description === 'string' ? body.description.trim().slice(0,3000) : null, phone: typeof body.phone === 'string' ? body.phone.trim() : null, whatsapp: typeof body.phone === 'string' ? body.phone.trim() : null, area: body.area, landmark: typeof body.landmark === 'string' ? body.landmark.trim() : null, created_by: user.id }),
+    body: JSON.stringify({ slug, name: body.name.trim(), category: body.category, description: optional(body.description, 3000), phone, area: body.area, landmark: optional(body.landmark, 180), created_by: user.id }),
     cache: 'no-store',
   });
   const data = await result.json().catch(() => ({}));

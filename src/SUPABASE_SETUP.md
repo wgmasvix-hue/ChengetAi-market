@@ -15,7 +15,7 @@ Never expose the Supabase service-role key to the browser or add it to a `NEXT_P
 
 Apply every file in `supabase/migrations` in filename order before setting the environment variables above. Do not skip `202612290001_access_rule_fixes.sql`: it stops users forging verification and reading private phone numbers. `npm test` checks these rules against a temporary database.
 
-The business identity migration creates shared business profiles, memberships and owner claims. Business suggestions are inserted as pending and remain invisible to public visitors until approved through a trusted moderation workflow. Claims do not grant membership or editing permissions.
+The business identity migration creates shared business profiles, memberships and owner claims. Business suggestions are inserted as pending and remain invisible to public visitors until a reviewer approves them. Approving a claim records the person as the owner or manager and marks the listing as confirmed.
 
 ## Phone authentication
 
@@ -31,7 +31,7 @@ Every item needs approval. To make someone a reviewer, have them sign in on the 
 insert into public.moderators select id from auth.users where phone = '263771234567';
 ```
 
-Reviewers get a **Review items** button under **My items**.
+Reviewers get a **Review requests** button under **My items**. It covers items for sale, business claims and suggested businesses. Approved businesses appear in the directory within about two minutes and can be edited or taken down on the same page.
 
 How it works:
 
@@ -46,7 +46,7 @@ SMS codes cost money. Set low SMS rate limits in Supabase Auth and a spending li
 ## Current limitations
 
 - A claim can create a pending business review record for a legacy directory entry that has not yet been migrated into the database. It does not silently grant ownership.
-- Admin review/approval tooling is not included yet. Use a trusted server-side process with the service role to approve a claim and activate a membership.
+- Owners cannot edit their own listing yet. A reviewer edits it under **Approved businesses**.
 - There are no SMS or WhatsApp alerts when someone is outbid or wins. People check **My items**.
 - The marketplace has not yet been tried against a hosted Supabase project. Test it with two phones before announcing it.
 - No service-role credential is required by the public onboarding routes.

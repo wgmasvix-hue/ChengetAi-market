@@ -176,7 +176,7 @@ footer b{color:var(--forest)}
 .links a:hover{border-color:var(--green)}
 .links span{font-size:14px;color:var(--muted)}
 .card .card-main{position:relative}
-.card h3 a::after{content:'';position:absolute;inset:0}
+.card-main h3 a::after{content:'';position:absolute;inset:0}
 .card .save{position:relative;z-index:1}
 
 /* Marketplace */
