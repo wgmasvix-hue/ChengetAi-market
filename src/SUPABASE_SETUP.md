@@ -21,9 +21,32 @@ The business identity migration creates shared business profiles, memberships an
 
 Enable Phone authentication and configure an SMS provider in Supabase Auth. The onboarding UI sends an SMS OTP and verifies it through Supabase Auth. SMS delivery, supported country coverage, rate limits and costs depend on the provider configured in the Supabase project.
 
+## Marketplace
+
+The marketplace appears once the two environment variables are set and the site is rebuilt. Without them `/marketplace` returns 404. Setting them also moves claims and business suggestions from WhatsApp to SMS sign-in.
+
+Every item needs approval. To make someone a reviewer, have them sign in on the site once, then run this in the Supabase SQL editor with their number (digits only, country code first):
+
+```sql
+insert into public.moderators select id from auth.users where phone = '263771234567';
+```
+
+Reviewers get a **Review items** button under **My items**.
+
+How it works:
+
+- Fixed-price items stay up for 30 days. Bidding lasts 1, 3 or 7 days, counted from approval.
+- A bid in the last two minutes adds two more minutes.
+- When bidding ends, the seller and the winner can see each other's number and arrange payment and collection themselves. If the winner does not buy, the seller can move to the next bidder.
+- The `market_*` database functions enforce these rules. Browsers cannot read or write the tables directly.
+- Photos go to the public `listing-photos` storage bucket, which the migration creates.
+
+SMS codes cost money. Set low SMS rate limits in Supabase Auth and a spending limit with the SMS provider before launch, so that nobody can run up the bill. Leave CAPTCHA off for now: the sign-in form does not support it yet, so turning it on would block every sign-in.
+
 ## Current limitations
 
 - A claim can create a pending business review record for a legacy directory entry that has not yet been migrated into the database. It does not silently grant ownership.
 - Admin review/approval tooling is not included yet. Use a trusted server-side process with the service role to approve a claim and activate a membership.
-- Marketplace listing creation and uploads still need to be connected to authenticated seller accounts and Supabase Storage.
+- There are no SMS or WhatsApp alerts when someone is outbid or wins. People check **My items**.
+- The marketplace has not yet been tried against a hosted Supabase project. Test it with two phones before announcing it.
 - No service-role credential is required by the public onboarding routes.

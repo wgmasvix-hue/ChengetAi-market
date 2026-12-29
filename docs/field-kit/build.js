@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
 const source = fs.readFileSync(path.join(__dirname, '../../src/lib/businesses.ts'), 'utf8');
-const data = eval(source.slice(source.indexOf('export const businesses')).replace(/^[^=]*=/, '').trim().replace(/;$/, ''));
+const data = eval(source.slice(source.indexOf('export const businesses')).replace(/^[^=]*=/, '').split('\n];')[0] + ']');
 const missing = data.filter(b => !b.phone);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 

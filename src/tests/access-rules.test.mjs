@@ -16,10 +16,6 @@ const suggest = (user, name = 'Test Shop') => db.as(user,
 const publish = id => db.admin(`update business_profiles set listing_status = 'published' where id = $1`, [id]);
 const claim = (user, business, phone = '+263771000001') => db.as(user,
   `insert into business_claims (business_id, claimant_id, claimant_name, claimant_phone, claimant_role) values ($1, $2, 'Test Person', $3, 'owner') returning *`, [business, user, phone]).then(r => r[0]);
-const advert = (user, business = null) => db.as(user,
-  `insert into marketplace_listings (seller_id, seller_name, seller_phone, listing_type, title, category, description, price_text, area, business_id)
-   values ($1, 'Test Seller', '+263771000001', 'product', 'Test advert', 'Other', 'A description that is long enough.', '$5', 'Mungate', $2) returning id, status`, [user, business]).then(r => r[0]);
-
 test('a pending suggestion does not block the real owner', async () => {
   await suggest(stranger);
   assert.equal((await suggest(owner)).listing_status, 'pending');
@@ -63,28 +59,6 @@ test('one pending claim per person; it can be withdrawn but not approved', async
   await db.as(owner, `update business_claims set status = 'withdrawn'`);
   assert.equal((await db.admin('select status from business_claims'))[0].status, 'withdrawn');
   assert.equal((await claim(owner, id)).status, 'pending');
-});
-
-test('only active members can attach adverts to a business', async () => {
-  const { id } = await suggest(owner);
-  await publish(id);
-  assert.equal((await advert(stranger)).status, 'pending');
-  await assert.rejects(advert(stranger, id), DENIED);
-  await assert.rejects(db.as(stranger, 'update marketplace_listings set business_id = $1', [id]), DENIED);
-  await db.admin(`insert into business_memberships (business_id, user_id, role, status) values ($1, $2, 'owner', 'pending')`, [id, owner]);
-  await assert.rejects(advert(owner, id), DENIED);
-  await db.admin(`update business_memberships set status = 'active'`);
-  assert.equal((await advert(owner, id)).status, 'pending');
-});
-
-test('seller phone numbers and unpublished adverts stay private', async () => {
-  await advert(owner);
-  assert.equal((await db.as(null, 'select id from marketplace_listings')).length, 0);
-  await db.admin(`update marketplace_listings set status = 'published'`);
-  assert.equal((await db.as(null, 'select id, title from marketplace_listings')).length, 1);
-  await assert.rejects(db.as(null, 'select seller_phone from marketplace_listings'), DENIED);
-  await assert.rejects(db.as(stranger, 'select seller_phone from marketplace_listings'), DENIED);
-  await assert.rejects(db.as(owner, `insert into marketplace_listings (seller_id, status) values ($1, 'published')`, [owner]), DENIED);
 });
 
 test('visitors who are not signed in cannot write or read claims', async () => {

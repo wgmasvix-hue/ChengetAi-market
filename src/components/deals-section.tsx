@@ -10,12 +10,12 @@ checkDeals(businesses);
 
 const formatDate = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-export default function DealsSection({ area }: { area: string }) {
+export default function DealsSection({ area = '', business: only }: { area?: string; business?: string }) {
   // The page is prerendered, so the date must come from the visitor's browser.
   const [today, setToday] = useState('');
   useEffect(() => setToday(todayInZimbabwe()), []);
 
-  const current = today ? deals.filter(d => d.ends >= today).sort((a, b) => a.ends.localeCompare(b.ends)) : [];
+  const current = today ? deals.filter(d => d.ends >= today && (!only || d.business === only)).sort((a, b) => a.ends.localeCompare(b.ends)) : [];
   if (current.length === 0) return null;
   const rows = current.flatMap(deal => {
     const business = businesses.find(b => b.name === deal.business);
@@ -23,7 +23,7 @@ export default function DealsSection({ area }: { area: string }) {
   });
 
   return <section className="band" id="deals">
-    <h2>Deals near you{area && ` in ${area}`}</h2>
+    <h2>{only ? 'Current deals' : <>Deals near you{area && ` in ${area}`}</>}</h2>
     <p className="lead">Confirm the price and stock with the business before you travel.</p>
     {rows.length === 0 && <p>No current deals in {area}. Choose another area below.</p>}
     <ul className="deal-grid">{rows.map(({ deal, business }) => <li className="card" key={`${deal.business}|${deal.title}`}>
