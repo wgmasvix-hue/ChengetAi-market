@@ -19,10 +19,11 @@ export async function POST(request: NextRequest) {
   const result = await fetch(`${url}/rest/v1/business_profiles`, {
     method: 'POST',
     headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
-    body: JSON.stringify({ slug, name: body.name.trim(), category: body.category, description: typeof body.description === 'string' ? body.description.trim().slice(0,3000) : null, phone: typeof body.phone === 'string' ? body.phone.trim() : null, whatsapp: typeof body.phone === 'string' ? body.phone.trim() : null, area: body.area, landmark: typeof body.landmark === 'string' ? body.landmark.trim() : null, listing_status: 'pending', verification_status: 'unverified', created_by: user.id }),
+    body: JSON.stringify({ slug, name: body.name.trim(), category: body.category, description: typeof body.description === 'string' ? body.description.trim().slice(0,3000) : null, phone: typeof body.phone === 'string' ? body.phone.trim() : null, whatsapp: typeof body.phone === 'string' ? body.phone.trim() : null, area: body.area, landmark: typeof body.landmark === 'string' ? body.landmark.trim() : null, created_by: user.id }),
     cache: 'no-store',
   });
   const data = await result.json().catch(() => ({}));
+  if (data.code === '23505') return NextResponse.json({ error: 'You have already suggested this business. It is waiting for review.' }, { status: 409 });
   if (!result.ok) return NextResponse.json({ error: data.message || data.details || 'We could not submit this business. Please try again.' }, { status: result.status });
   return NextResponse.json({ ok: true, business: data[0] ?? null });
 }

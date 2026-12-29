@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Choose a valid category and Domboshava neighbourhood.' }, { status: 400 });
   }
   if (!priceText || priceText.length > 80 || sellerName.length < 2 || sellerName.length > 120 ||
-      !/^\\+[1-9]\\d{7,14}$/.test(sellerPhone)) {
+      !/^\+[1-9]\d{7,14}$/.test(sellerPhone)) {
     return NextResponse.json({ error: 'Enter a price or pricing method, seller name and phone number in international format.' }, { status: 400 });
   }
 
@@ -111,10 +111,10 @@ export async function POST(request: NextRequest) {
     landmark: typeof body.landmark === 'string' ? body.landmark.trim().slice(0, 180) : null,
     condition: typeof body.condition === 'string' ? body.condition.trim().slice(0, 120) : null,
     quantity: typeof body.quantity === 'string' ? body.quantity.trim().slice(0, 120) : null,
-    status: 'pending',
   };
 
-  const insert = await fetch(`${supabaseUrl}/rest/v1/marketplace_listings`, {
+  // seller_phone is not readable by clients, so name the fields to return.
+  const insert = await fetch(`${supabaseUrl}/rest/v1/marketplace_listings?select=id,title,status,created_at`, {
     method: 'POST',
     headers: {
       apikey: anonKey!,

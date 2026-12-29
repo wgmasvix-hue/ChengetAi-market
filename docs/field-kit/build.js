@@ -2,9 +2,8 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
-const page = fs.readFileSync(path.join(__dirname, '../../src/app/page.tsx'), 'utf8');
-const block = page.slice(page.indexOf('const data'), page.indexOf('const hubs'));
-const data = eval(block.replace(/const data[^=]*=/, '').trim().replace(/;\s*$/, ''));
+const source = fs.readFileSync(path.join(__dirname, '../../src/lib/businesses.ts'), 'utf8');
+const data = eval(source.slice(source.indexOf('export const businesses')).replace(/^[^=]*=/, '').trim().replace(/;$/, ''));
 const missing = data.filter(b => !b.phone);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 

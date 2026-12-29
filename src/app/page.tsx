@@ -1,98 +1,141 @@
 'use client';
-import {useMemo,useState} from 'react';
+
+import { FormEvent, useMemo, useState } from 'react';
+import { Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, Store, X } from 'lucide-react';
+import BusinessCard, { categoryIcons } from '../components/business-card';
 import BusinessSubmission from '../components/business-submission';
-import WhatsappSubmission from '../components/whatsapp-submission';
-import ContactButtons from '../components/contact-buttons';
 import DealsSection from '../components/deals-section';
 import RequestForm from '../components/request-form';
-import {checkDeals} from '../lib/deals';
-import {onlineSubmissions,showPreviews} from '../lib/features';
-import {Search,MapPin,Store,Menu,ArrowUpRight,ShieldCheck,Plus,SlidersHorizontal,Map,List,Navigation,ChevronDown,X,ShoppingBasket,CarFront} from 'lucide-react';
-type Biz={name:string;hub:string;cat:string;detail:string;source:string;phone?:string;description?:string;hours?:string;address?:string;rating?:string};
-const data:Biz[]=[
-{name:'Showground Vegetables Market',hub:'Showground',cat:'Markets & produce',detail:'Fresh produce market · stall pins need confirmation',source:'Public place listing',address:'C5JM+223, Domboshawa, Zimbabwe',description:'Community fresh-produce market serving local growers, households and traders. Public directory listing describes a daily market.',hours:'Listed daily, 04:00–18:30',rating:'4.4/5 (24 public reviews)'},
-{name:'Domboshava Showground Flea Market',hub:'Showground',cat:'Markets & produce',detail:'Local traders and independent stalls',source:'Public map listing',address:'Chirombo Village, Showground, Domboshava',description:'Open-air flea market area with independent traders and informal retail stalls. Individual stall names and contacts need to be collected.',hours:'Listed daily, 06:00–18:30',rating:'3.8/5 (169 public reviews)'},
-{name:'Gain Cash & Carry Domboshava',hub:'Showground',cat:'Groceries & retail',detail:'47 Chirodzero Road, Showground Shopping Centre',phone:'+263 867 700 9611',address:'Gain Building, Showground Shopping Centre, Domboshava',description:'Cash-and-carry grocery retailer for household shopping and bulk purchases. Public directory also identifies it as a Mukuru collection partner; confirm current services before visiting.',hours:'Listed daily, 08:00–17:00',rating:'3.3/5 (4 public reviews)',source:'Public directory'},
-{name:'Showground Pharmacy',hub:'Showground',cat:'Health & wellness',detail:'212 Chirodzero Business Centre',phone:'+263 77 163 2537',source:'Health facility register'},
-{name:'Showground Medical Centre',hub:'Showground',cat:'Health & wellness',detail:'21 Chirodzero Business Centre',source:'Health facility register'},
-{name:'Showground Medical Centre – Dental',hub:'Showground',cat:'Health & wellness',detail:'231 Chirodzero Business Centre',source:'Health facility register'},
-{name:'FeedMix Domboshava',hub:'Showground',cat:'Agriculture',detail:'Chirowodza Complex · location to recheck',source:'Merchant directory'},
-{name:'Joyous Wholesale and Retail',hub:'Showground',cat:'Groceries & retail',detail:'Showground · outlet details to confirm',source:'Public directory'},
-{name:'Novatek Domboshava',hub:'Showground',cat:'Agriculture',detail:'Showground · outlet details to confirm',source:'Public directory'},
-{name:'Saidi tuckshop',hub:'Showground',cat:'Groceries & retail',detail:'Showground',phone:'+263 71 255 6814',source:'Public listing'},
-{name:'Ebenezer Groceries',hub:'Showground',cat:'Groceries & retail',detail:'Domboshawa Road · exact pin unconfirmed',source:'Community lead'},
-{name:'KM Bottle Store',hub:'Showground',cat:'Food & drink',detail:'Chirodzero Business Centre · verify outlet',source:'Merchant register'},
-{name:'Joylink Shop',hub:'Showground',cat:'Groceries & retail',detail:'Chirodzero Business Centre · verify outlet',source:'Merchant register'},
-{name:'Nyakabambo Investment',hub:'Showground',cat:'Services',detail:'Showground · business type to confirm',source:'Merchant register'},
-{name:'Munashe Munyanyi',hub:'Showground',cat:'Services',detail:'Gukwe Village · trading name to confirm',source:'Merchant register'},
-{name:'Domboshava MedClinic',hub:'Mungate',cat:'Health & wellness',detail:'Mungate Business Centre, after Caves turn-off',phone:'+263 778 225 022',address:'Mungate Business Centre, just after Domboshava Caves turn-off',description:'Private healthcare provider listed in the PSMAS Domboshava provider network for general practitioner and maternity services. Call ahead to confirm clinician availability and services.',hours:'Public map listing reports 24-hour operation; confirm directly',rating:'4.9/5 (18 public reviews)',source:'PSMAS provider network and public map listing'},
-{name:'Smart Yield (Insight Design)',hub:'Mungate',cat:'Agriculture',detail:'Mungate Shopping Centre',phone:'+263 773 372 329',source:'Distributor directory'},
-{name:'Matope Stores',hub:'Mungate',cat:'Groceries & retail',detail:'Mungate Business Centre',source:'Merchant register',description:'Local grocery retailer recorded at Mungate Business Centre. Current trading name, product range and phone number require confirmation.'},
-{name:'Chihwa Stores',hub:'Mungate',cat:'Groceries & retail',detail:'Mungate Business Centre · merchant name to confirm',source:'Merchant register',description:'Merchant record identifies a store at Mungate Business Centre. Confirm current shop identity and operating details.'},
-{name:'Egenes Augusto',hub:'Mungate',cat:'Services',detail:'Mungate Business Centre · category to confirm',source:'Merchant register',description:'Business/person name listed at Mungate Business Centre. Trading name and service category need owner confirmation.'},
-{name:'Hightower Investments',hub:'Mungate',cat:'Services',detail:'Molife Turnoff, Mungate Village',source:'Merchant register',description:'Investment/business listing associated with Molife Turnoff, Mungate Village. Actual customer-facing service needs confirmation.'},
-{name:'Chawaz Hardware',hub:'Mungate',cat:'Hardware & building',detail:'Shop 5, Chaitonga Family Complex',source:'Merchant register',description:'Hardware outlet listed at Shop 5, Chaitonga Family Complex. Confirm current stock and opening hours.'},
-{name:'MoLIFE Shopping Centre',hub:'Mungate',cat:'Shopping centres',detail:'Chigiji Road · tenants not confirmed',source:'Public place listing',address:'C47V+MGW, Chigiji Road, Domboshawa',description:'Local shopping centre serving nearby residents and passers-by. Public map listing includes customer reviews; tenant directory is not available.',rating:'3.7/5 (30 public reviews)'},
-{name:'Mverechena Shopping Centre',hub:'Mverechena',cat:'Shopping centres',detail:'Zimbiru / Mverechena, Domboshava',source:'Public map listing',address:'94FW+PRV, Domboshawa Road, Zimbabwe',description:'Community shopping hub in the Zimbiru/Mverechena area. Public listings describe it as a compact business centre for everyday shopping and services.',phone:'+263 71 082 2664',rating:'3.7/5 (174 public reviews)'},
-{name:'Dana Meats Domboshava',hub:'Mverechena',cat:'Food & drink',detail:'Shop 1, Mverechena Shopping Centre · pin to recheck',source:'Merchant directory',address:'Shop 1, Mverechena Shopping Centre, Domboshava',description:'Meat and butcher retail outlet listed at Mverechena Shopping Centre. Product range and opening hours should be confirmed with the shop.',rating:'Location listed in Stanbic POS directory'},
-{name:'Fivet Animal Health Domboshawa',hub:'Mverechena',cat:'Agriculture',detail:'231 Zimbiru Township · pin to recheck',source:'Merchant directory',address:'231 Zimbiru Township, Domboshava',description:'Animal-health and veterinary/agricultural supply business. Contact details and product availability need owner confirmation.',rating:'Address listed in Stanbic POS directory'},
-{name:'Earlybird Butchery',hub:'Mverechena',cat:'Food & drink',detail:'4 Zimbiru Business Centre',source:'Merchant register',address:'4 Zimbiru Business Centre, Mverechena',description:'Local butchery serving the Zimbiru/Mverechena trading area. Confirm product range, contact number and opening hours.',rating:'Address listed in Steward Bank POS directory'},
-{name:'Tred Rite Three',hub:'Mverechena',cat:'Groceries & retail',detail:'Zimbiru Business Centre',source:'Steward Bank POS directory',address:'Zimbiru Business Centre, Mverechena',description:'Retailer recorded at Zimbiru Business Centre. Store category and trading details need owner confirmation.'},
-{name:'Tred Rite Two',hub:'Mverechena',cat:'Groceries & retail',detail:'Zimbiru Business Centre',source:'Steward Bank POS directory',address:'Zimbiru Business Centre, Mverechena',description:'Retailer recorded at Zimbiru Business Centre. Store category and trading details need owner confirmation.'},
-{name:'ARTGALZIM Center Domboshava',hub:'Mverechena',cat:'Arts & crafts',detail:'Mverechena Business Centre, Domboshawa Road',phone:'+263 77 633 0869',source:'Public listing',description:'Arts and crafts/community creative centre listed at Mverechena Business Centre. Confirm current activities, visitor access and contact details before visiting.'},
-{name:'Mataruse Shopping Complex',hub:'Mverechena',cat:'Shopping centres',detail:'Domboshawa Road · tenants not confirmed',source:'Public place listing',address:'Domboshawa Road, Zimbabwe',description:'Local shopping complex listed along Domboshawa Road. Individual tenant names and services are not yet confirmed.'},
-{name:'Nash Grocery and Butchery',hub:'Showground',cat:'Groceries & retail',detail:'Shop 34, Chirodzero Business Centre',source:'Public business listing · owner confirmation needed'},
-{name:'Gutsa Shopping Centre',hub:'Showground',cat:'Shopping centres',detail:'Gutsa / Showground area · individual tenants not listed',source:'Public place listing',address:'9682+7J9, Showground, Zimbabwe',description:'Neighbourhood shopping centre serving the Gutsa/Showground area. Directory category is shopping mall; individual tenants need verification.'},
-{name:'Denda Shopping Centre',hub:'Other Domboshava',cat:'Shopping centres',detail:'Denda growth point · individual tenants not listed',source:'Public place listing',address:'9748+GX4, Showground, Zimbabwe',description:'Local shopping centre / business hub. Do not confuse it with the separate Denda name in listings; confirm its exact entrance and tenant list.'},
-{name:'Shumba Shopping Centre',hub:'Other Domboshava',cat:'Shopping centres',detail:'Domboshawa · individual tenants not listed',source:'Public place listing',address:'C727+6GV, Domboshawa, Zimbabwe',description:'Local shopping centre serving nearby households with day-to-day convenience retail.',phone:'+263 77 680 6670',rating:'4.8/5 (5 public reviews)'},
-{name:'Mungate Business Centre',hub:'Mungate',cat:'Shopping centres',detail:'Mungate Village, Domboshava Road',source:'Public place listing',address:'Mungate Village, Domboshava Road',description:'Local shopping centre serving nearby residents around the Mungate trading hub. Tenants, services and opening hours vary and should be confirmed.'},
-{name:'Profeeds Domboshava',hub:'Showground',cat:'Agriculture',detail:'Stand 48, Chirodzero',source:'Bank merchant register · owner confirmation needed',description:'Agricultural feed supplier listed at Stand 48, Chirodzero. Confirm whether this is a customer-facing retail outlet and check stock availability.'},
-{name:'Gift Chari Munatswa',hub:'Showground',cat:'Services',detail:'Chirodzero Shopping Centre · business category to confirm',source:'Bank merchant register · owner confirmation needed'},
-{name:'M. Nthlula Investments',hub:'Showground',cat:'Services',detail:'Chirodzero Business Centre · service category to confirm',source:'Bank merchant register · owner confirmation needed'},
-{name:'Tapiwa Sawaje',hub:'Showground',cat:'Services',detail:'Stand 69, Chirodzero Business Centre · business category to confirm',source:'Bank merchant register · owner confirmation needed'},
-{name:'Zvorwadza Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Gukwe Village, Domboshava Business Centre',source:'Bank merchant register · owner confirmation needed'},
-{name:'Cheapest Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Parirewa Village, Domboshava',source:'Bank merchant register · owner confirmation needed'},
-{name:'Yako Hardware',hub:'Other Domboshava',cat:'Hardware & building',detail:'Mudzimu Village, Domboshava',source:'Bank merchant register · owner confirmation needed'},
-{name:'Super Cheap Groceries',hub:'Other Domboshava',cat:'Groceries & retail',detail:'Marove Village, Ward 4',source:'Bank merchant register · owner confirmation needed'},
-{name:'Chikohora Kitchen Boutique',hub:'Other Domboshava',cat:'Food & drink',detail:'Gukwe Village',source:'Bank merchant register · owner confirmation needed'},
-{name:'Chiroodza Clothing Shop',hub:'Other Domboshava',cat:'Groceries & retail',detail:'Near Parirewa High School',source:'Bank merchant register · owner confirmation needed'},
-{name:'Zambezi Link Investments',hub:'Other Domboshava',cat:'Services',detail:'Stand 103, Town Centre · service category to confirm',source:'Bank merchant register · owner confirmation needed'},
-{name:'Leeroy Murape',hub:'Mungate',cat:'Services',detail:'Mungate Village · trading name and service to confirm',source:'Bank merchant register · owner confirmation needed',description:'Business name and location appear in a bank merchant register. Product/service category and direct contact details are not yet independently confirmed.'},
-{name:'Cave Affair',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Domboshava Caves area · restaurant and hospitality venue',source:'Public venue listing',description:'Restaurant and hospitality venue associated with the Domboshava Caves area. Public video coverage identifies it as a dining destination; confirm current menu, hours and booking arrangements.',rating:'Public visitor reviews vary by platform'},
-{name:'Pasichigare Resort',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Nyamande area, Domboshava',phone:'+263 713 939 288',source:'Public tourism listing',description:'Resort in the Nyamande area of Domboshava. Call ahead to confirm accommodation, activities, prices and availability.'},
-{name:'Basecamp Domboshava',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Domboshava · hiking, camping and guided outdoor experiences',source:'Official business website',description:'Outdoor adventure and nature experience provider in Domboshava. Confirm guided activities, access conditions and current booking arrangements directly.'},
-{name:'Domboshava Caves and National Monument',hub:'Other Domboshava',cat:'Tourism & accommodation',detail:'Heritage and rock-art attraction · visitor details should be confirmed',source:'Public tourism listing',address:'Domboshava Caves / National Monument area',description:'National heritage attraction known for granite hill formations and rock art. Check access arrangements and weather before visiting.'},
-{name:'Domboshava Training Centre',hub:'Other Domboshava',cat:'Education & community',detail:'Domboshava area',source:'Open map listing'},
-{name:'Happy Friends School',hub:'Other Domboshava',cat:'Education & community',detail:'Domboshava area',source:'Open map listing'},
-{name:'Chogugudza School',hub:'Other Domboshava',cat:'Education & community',detail:'Chogugudza Village, Domboshava',source:'Public geographic reference'},
-{name:'Zimbiru Primary School',hub:'Mverechena',cat:'Education & community',detail:'Zimbiru Village, near Mverechena',source:'Public geographic reference'},
-{name:'Parirewa Primary School',hub:'Other Domboshava',cat:'Education & community',detail:'Parirewa Village, Domboshava',source:'Public geographic reference'},
-{name:'Parirewa Secondary School',hub:'Other Domboshava',cat:'Education & community',detail:'Parirewa Village, Domboshava',source:'Public geographic reference'},
-{name:'CHIDAZ HARDWARE',hub:'Other Domboshava',cat:'Hardware & building',detail:'Mutake turn-off, Domboshawa Road',phone:'+263 78 649 7766',address:'Mutake turn-off, Domboshawa Road, Domboshawa',description:'Local hardware and building-supplies shop serving the Mutake area. Public business listing describes general construction and maintenance supplies.',hours:'Listed Mon–Sat 06:00–18:00; Sun 06:00–17:00',rating:'4.7/5 (19 public reviews)',source:'Public map listing'}, 
-{name:'Home Choice Hardware',hub:'Showground',cat:'Hardware & building',detail:'Showground, Domboshava',phone:'+263 77 351 3300',address:'Showground, Domboshava',description:'Hardware shop serving Showground. Public customer feedback highlights agrochemical and farming-related supplies; verify stock and prices directly.',hours:'Public listing has varying daily hours; call to confirm',rating:'4.5/5 (2 public reviews)',source:'Public map listing'},
-{name:"Tiwie's Hardware",hub:'Showground',cat:'Hardware & building',detail:'53 Showground, Domboshava',phone:'+263 77 793 7543',address:'53 Showground, Domboshava',description:'Neighbourhood hardware shop for everyday repair and building needs. Public feedback describes friendly local service.',hours:'Listed Mon–Fri 07:00–18:00; Sat 07:00–18:00',rating:'4.0/5 (3 public reviews)',source:'Public map listing'},
-{name:'Raymond Marufu Grocery Stores',hub:'Other Domboshava',cat:'Groceries & retail',detail:'85WG+238, Domboshawa',phone:'+263 77 869 5609',address:'85WG+238, Domboshawa, Zimbabwe',description:'Local grocery/tuckshop-style store serving nearby households with everyday essentials. Public feedback is based on a small number of reviews.',hours:'Public listing hours appear inconsistent; call before visiting',rating:'5.0/5 (4 public reviews)',source:'Public map listing'}
-];
-const hubs=['All areas','Showground','Mungate','Mverechena','Other Domboshava'];
-const cats=['All categories','Groceries & retail','Markets & produce','Health & wellness','Agriculture','Hardware & building','Food & drink','Shopping centres','Services','Arts & crafts','Tourism & accommodation','Education & community'];
-checkDeals(data);
-const Submission=onlineSubmissions?BusinessSubmission:WhatsappSubmission;
-export default function Home(){const[hub,setHub]=useState('All areas'),[cat,setCat]=useState('All categories'),[q,setQ]=useState(''),[view,setView]=useState<'list'|'map'>('list'),[claim,setClaim]=useState<Biz|null|undefined>(undefined),[menu,setMenu]=useState(false),[request,setRequest]=useState<string|null>(null),[expanded,setExpanded]=useState<string|null>(null);
-const rows=useMemo(()=>data.filter(b=>(hub==='All areas'||b.hub===hub)&&(cat==='All categories'||b.cat===cat)&&(`${b.name} ${b.detail} ${b.cat}`.toLowerCase().includes(q.toLowerCase()))),[hub,cat,q]);
-return <main><header className="top"><a className="brand" href="#top"><i><Store/></i><span>ChengetAi <b>Market</b><small>LOCAL BUSINESSES. CLOSER TO YOU.</small></span></a><nav className={menu?'nav show':'nav'}><a href="#discover">Discover</a><a href="#request">Looking for</a>{showPreviews&&<><a href="/marketplace">Marketplace</a><a href="/rides">Book a tuk-tuk</a></>}<a href="#how">How it works</a><a href="#community">Community</a></nav><button className="add" onClick={()=>setClaim(null)}><Plus size={16}/> Add your business</button><button className="hamb" onClick={()=>setMenu(!menu)}><Menu/></button></header>
-<section className="hero" id="top"><div><label className="eyebrow"><i/> DOMBOSHAVA BUSINESS DIRECTORY</label><h1>Find the good<br/><em>things nearby.</em></h1><p>Discover shops, markets, services and people doing business in your community. Just local.</p><div className="search"><Search/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="What are you looking for?"/><button onClick={()=>document.getElementById('discover')?.scrollIntoView({behavior:'smooth'})}>Search</button></div><div className="meta"><span><MapPin/> Domboshava, Zimbabwe</span><span><ShieldCheck/> Community-powered listings</span></div></div><div className="art"><div className="sun"/><div className="hill h1"/><div className="hill h2"/><div className="route r1"/><div className="route r2"/><div className="pin"><MapPin fill="currentColor"/><b>DOMBOSHAVA</b></div><div className="float f1"><ShoppingBasket/><b>Local markets</b><small>Fresh finds around you</small></div><div className="float f2"><MapPin/><b>Find nearby</b><small>Explore your neighbourhood</small></div></div></section>
-<section className="hubbar"><div><small>EXPLORE DOMBOSHAVA</small><b>Three local hubs to get you started</b></div><div className="chips">{hubs.slice(1).map((h,i)=><button key={h} onClick={()=>{setHub(h);document.getElementById('discover')?.scrollIntoView({behavior:'smooth'})}}><i className={'d'+i}/>{h}<ArrowUpRight/></button>)}</div></section>
-<DealsSection listings={data} hubs={hubs}/>
-<section className="community request" id="request"><i><Search/></i><div><label className="eyebrow">I'M LOOKING FOR…</label><h2>Can't find what you need?</h2><p>Tell us the item or service and your budget. We'll ask local businesses for you on WhatsApp.</p></div><button onClick={()=>setRequest('')}>Ask for it <ArrowUpRight/></button></section>
-<section className="discover" id="discover"><div className="heading"><div><label className="eyebrow">THE LOCAL DIRECTORY</label><h2>Explore your community</h2><p>Find a business, browse by category or explore a local hub.</p></div><div className="toggle"><button className={view==='list'?'on':''} onClick={()=>setView('list')}><List/> List</button><button className={view==='map'?'on':''} onClick={()=>setView('map')}><Map/> Map</button></div></div>
-<div className="filters"><div className="filter-search"><Search/><input placeholder="Search businesses..." value={q} onChange={e=>setQ(e.target.value)}/></div><label><SlidersHorizontal/><select value={hub} onChange={e=>setHub(e.target.value)}>{hubs.map(x=><option key={x}>{x}</option>)}</select><ChevronDown/></label><label><select value={cat} onChange={e=>setCat(e.target.value)}>{cats.map(x=><option key={x}>{x}</option>)}</select><ChevronDown/></label></div>
-<div className={view==='map'?'results mapmode':'results'}><div><div className="result-head"><b>{rows.length} discovery listings</b><span>Details may need owner confirmation</span></div>{rows.map(b=>{const hasDetails=Boolean(b.description||b.address||b.hours||b.rating),open=expanded===b.name;return <article className="biz" key={b.name}><div className="avatar">{b.cat==='Health & wellness'?'✚':b.cat==='Agriculture'?'🌱':b.cat==='Food & drink'?'🥬':b.cat==='Markets & produce'?'🧺':'▦'}</div><div className="bizbody"><b>{b.name}</b><small><MapPin/> {b.detail}</small><div className="tags"><span>{b.cat}</span><span>{b.hub}</span><span>{b.source}</span></div>
-{b.phone&&<ContactButtons name={b.name} phone={b.phone}/>}</div>
-<div className="biz-actions">{hasDetails&&<button className="claim" aria-expanded={open} aria-label={`${open?'Hide':'Show'} details for ${b.name}`} onClick={()=>setExpanded(open?null:b.name)}>{open?'Hide details':'Details'} <ChevronDown className={open?'flip':''}/></button>}<button className="claim" aria-label={`Claim ${b.name}`} onClick={()=>setClaim(b)}>Claim listing <ArrowUpRight/></button></div>
-{open&&<div className="biz-details">{b.description&&<p>{b.description}</p>}<div className="biz-detail-grid">{b.address&&<span><b>Address</b>{b.address}</span>}{b.hours&&<span><b>Hours</b>{b.hours}</span>}{b.rating&&<span><b>Public rating</b>{b.rating}</span>}<span><b>Source</b>{b.source} · not yet confirmed by the owner</span></div></div>}</article>})}{rows.length===0&&<div className="no-match"><b>No matching businesses yet</b><p>We can ask around for you.</p><button className="submit" onClick={()=>setRequest(q.trim())}>Ask for it on WhatsApp <ArrowUpRight/></button></div>}</div>
-<aside className="mapbox"><div className="maphead"><div><b>Domboshava overview</b><small>Approximate hub locations</small></div><Navigation/></div><div className="mapcanvas"><div className="gridmap"/><div className="water"/><div className="mroad a"/><div className="mroad b"/><div className="mroad c"/><span className="mlabel l1">SHOWGROUND</span><span className="mlabel l2">MUNGATE</span><span className="mlabel l3">MVERECHENA</span><button className="hubpin p1" onClick={()=>setHub('Showground')}><i/>Showground</button><button className="hubpin p2" onClick={()=>setHub('Mungate')}><i/>Mungate</button><button className="hubpin p3" onClick={()=>setHub('Mverechena')}><i/>Mverechena</button><small className="legend">● Approximate hub centre</small></div><div className="mapnote"><MapPin/> Individual business pins appear after location confirmation.</div></aside></div></section>
-<section className="community" id="community"><i><Store/></i><div><label className="eyebrow">BUILT WITH THE COMMUNITY</label><h2>Know a business we're missing?</h2><p>Help neighbours discover local shops, services and traders. You can also claim a listing that's already here.</p></div><button onClick={()=>setClaim(null)}>Suggest a business <Plus/></button></section>
-<section className="how" id="how"><label className="eyebrow">SIMPLE. LOCAL. USEFUL.</label><h2>Made for the way we do business.</h2><div className="steps"><article><i>01</i><b>Discover</b><p>Search local businesses by name, service or neighbourhood.</p></article><article><i>02</i><b>Connect</b><p>Reach businesses directly when contact details are available.</p></article><article><i>03</i><b>Make it yours</b><p>Owners can claim existing listings and request updates after verification.</p></article></div></section>
-<footer><a className="brand" href="#top"><i><Store/></i><span>ChengetAi <b>Market</b><small>LOCAL BUSINESSES. CLOSER TO YOU.</small></span></a><span>Starting in Domboshava, Zimbabwe.</span><span>© 2026 ChengetAi Market</span></footer>
-{claim!==undefined&&<Submission business={claim?{name:claim.name,cat:claim.cat,hub:claim.hub}:null} onClose={()=>setClaim(undefined)}/>}
-{request!==null&&<RequestForm item={request} area={hub} onClose={()=>setRequest(null)}/>}</main>}
+import WhatsappSubmission from '../components/whatsapp-submission';
+import { areas, businesses, categories, type Business } from '../lib/businesses';
+import { onlineSubmissions, showPreviews } from '../lib/features';
+import { remember, useMemory } from '../lib/memory';
+
+const Submission = onlineSubmissions ? BusinessSubmission : WhatsappSubmission;
+const PAGE = 12;
+const searchText = new Map(businesses.map(b => [b.name, [b.name, b.cat, b.hub, b.detail, b.address, b.description].join(' ').toLowerCase()]));
+const byName = (names: string[]) => names.flatMap(name => businesses.find(b => b.name === name) ?? []);
+// Businesses people can reach today come first.
+const ordered = [...businesses.filter(b => b.phone), ...businesses.filter(b => !b.phone)];
+
+export default function Home() {
+  const memory = useMemory();
+  const area = areas.includes(memory.area) ? memory.area : '';
+  const [tab, setTab] = useState<'all' | 'saved'>('all');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [phoneOnly, setPhoneOnly] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+  const [claim, setClaim] = useState<Business | null | undefined>(undefined);
+  const [request, setRequest] = useState<string | null>(null);
+
+  const rows = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return ordered.filter(b => (!area || b.hub === area) && (!category || b.cat === category) && (!phoneOnly || b.phone) && words.every(w => searchText.get(b.name)!.includes(w)));
+  }, [area, category, phoneOnly, query]);
+  const saved = byName(memory.saved);
+  const recent = byName(memory.recent).filter(b => !memory.saved.includes(b.name));
+  const filtered = Boolean(area || category || phoneOnly || query);
+
+  const goTo = (next: 'all' | 'saved') => { setTab(next); document.getElementById('directory')?.scrollIntoView(); };
+  const setArea = (value: string) => { remember.area(value); setLimit(PAGE); };
+  const pickCategory = (value: string) => { setCategory(value); setLimit(PAGE); };
+  const clearFilters = () => { setArea(''); setCategory(''); setPhoneOnly(false); setQuery(''); };
+  const search = (e: FormEvent) => { e.preventDefault(); remember.searched(query); (document.activeElement as HTMLElement | null)?.blur(); goTo('all'); };
+  const forget = () => { if (window.confirm('Forget your saved businesses, recent contacts, searches, area and name on this device?')) remember.forgetAll(); };
+  const card = (b: Business, hidden = false) => <BusinessCard key={b.name} business={b} saved={memory.saved.includes(b.name)} hidden={hidden} onClaim={() => setClaim(b)}/>;
+
+  return <>
+    <a className="skip" href="#directory">Skip to the directory</a>
+    <header className="top">
+      <a className="brand" href="#top"><i><Store/></i><span>ChengetAi Market</span></a>
+      <nav aria-label="Main">
+        <button onClick={() => goTo('all')}>Directory</button>
+        <button onClick={() => goTo('saved')}>Saved ({saved.length})</button>
+        <button onClick={() => setRequest('')}>Ask for something</button>
+        {showPreviews && <><a href="/marketplace">Marketplace</a><a href="/rides">Rides</a></>}
+      </nav>
+      <button className="button primary" onClick={() => setClaim(null)}><Plus/> Add a business</button>
+    </header>
+
+    <main id="top">
+      <section className="hero band">
+        <div>
+          <h1>Find the good things nearby</h1>
+          <p>Shops, markets and services in Domboshava. Call or WhatsApp them directly.</p>
+          <form className="search" role="search" onSubmit={search}>
+            <Search/>
+            <input type="search" enterKeyHint="search" aria-label="Search businesses" list="recent-searches" value={query} onChange={e => { setQuery(e.target.value); setTab('all'); setLimit(PAGE); }} placeholder="Cement, pharmacy, groceries…"/>
+            <datalist id="recent-searches">{memory.searches.map(x => <option key={x} value={x}/>)}</datalist>
+            <button className="button primary" type="submit">Search</button>
+          </form>
+        </div>
+        <div className="scene" aria-hidden="true"><i className="sun"/><i className="hill far"/><i className="hill near"/><i className="rock"/><i className="road"/></div>
+      </section>
+
+      <DealsSection area={area}/>
+
+      <section className="band" id="directory">
+        <div className="tabs" role="group" aria-label="Show">
+          <button aria-pressed={tab === 'all'} onClick={() => setTab('all')}><Store/> Directory</button>
+          <button aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}><Heart/> Saved ({saved.length})</button>
+        </div>
+
+        {tab === 'saved' ? <div className="saved">
+          <h2>Saved businesses</h2>
+          {saved.length ? <ul className="cards">{saved.map(b => card(b))}</ul>
+            : <div className="empty"><Heart/><b>Nothing saved yet</b><p>Tap the heart on a business to keep it here.</p><button className="button" onClick={() => setTab('all')}>Browse the directory</button></div>}
+          {recent.length > 0 && <><h2>Recently contacted</h2><ul className="cards">{recent.map(b => card(b))}</ul></>}
+          <p className="lead">Kept only in this browser on this device. Clearing your browser data removes it.</p>
+          <button className="text-button" onClick={forget}>Forget everything on this device</button>
+        </div> : <>
+          <h2>Local businesses</h2>
+          <div className="chips scroll" role="group" aria-label="Area">
+            {['', ...areas].map(x => <button key={x} aria-pressed={area === x} onClick={() => setArea(x)}>{x || 'All areas'}</button>)}
+          </div>
+          <div className="chips scroll" role="group" aria-label="Category">
+            {categories.map(x => { const Icon = categoryIcons[x]; return <button key={x} aria-pressed={category === x} onClick={() => pickCategory(category === x ? '' : x)}><Icon/> {x}</button>; })}
+          </div>
+          <div className="toolbar">
+            <b role="status">{rows.length} {rows.length === 1 ? 'business' : 'businesses'}{area && ` in ${area}`}</b>
+            <button className="toggle" aria-pressed={phoneOnly} onClick={() => { setPhoneOnly(!phoneOnly); setLimit(PAGE); }}><Phone/> With phone</button>
+            <button className="toggle map-toggle" aria-pressed={showMap} onClick={() => setShowMap(!showMap)}>{showMap ? <List/> : <MapIcon/>} {showMap ? 'Hide map' : 'Map'}</button>
+            {filtered && <button className="text-button" onClick={clearFilters}><X/> Clear</button>}
+          </div>
+          <p className="lead">Details come from public sources. Confirm them before you travel.</p>
+
+          <div className="results">
+            <div>
+              <ul className="cards">{rows.map((b, i) => card(b, i >= limit))}</ul>
+              {rows.length > limit && <button className="button wide" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, rows.length - limit)} more</button>}
+              {rows.length === 0 && <div className="empty"><Search/><b>No matching businesses yet</b><p>We can ask local shops for you.</p><button className="button primary" onClick={() => setRequest(query.trim())}>Ask on WhatsApp</button></div>}
+            </div>
+            <aside className={showMap ? 'map show' : 'map'} aria-label="Area sketch">
+              <div className="map-canvas"><i className="river"/><i className="path a"/><i className="path b"/>
+                {areas.slice(0, 3).map((x, i) => <button key={x} className={`map-pin p${i}`} aria-pressed={area === x} onClick={() => setArea(area === x ? '' : x)}>{x}</button>)}</div>
+              <p>A sketch, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.</p>
+            </aside>
+          </div>
+        </>}
+      </section>
+
+      <section className="band help">
+        <div><MessageCircleQuestion/><h2>Can&apos;t find what you need?</h2><p>Tell us the item or service and your budget. We&apos;ll ask local businesses for you on WhatsApp.</p><button className="button primary" onClick={() => setRequest('')}>Ask for something</button></div>
+        <div><Store/><h2>Own or know a business?</h2><p>Add it to the directory for free. If it&apos;s already listed, open its details to claim it.</p><button className="button" onClick={() => setClaim(null)}>Add a business</button></div>
+      </section>
+    </main>
+
+    <footer className="band"><b>ChengetAi Market</b><span>Starting in Domboshava, Zimbabwe · © 2026</span></footer>
+
+    <nav className="bottom" aria-label="Quick actions">
+      <button aria-current={tab === 'all'} onClick={() => goTo('all')}><Store/> Directory</button>
+      <button aria-current={tab === 'saved'} onClick={() => goTo('saved')}><Heart/> Saved{saved.length > 0 && ` (${saved.length})`}</button>
+      <button onClick={() => setRequest('')}><MessageCircleQuestion/> Ask</button>
+      <button onClick={() => setClaim(null)}><Plus/> Add</button>
+    </nav>
+
+    {claim !== undefined && <Submission business={claim} onClose={() => setClaim(undefined)}/>}
+    {request !== null && <RequestForm item={request} area={area} onClose={() => setRequest(null)}/>}
+  </>;
+}
