@@ -1,8 +1,9 @@
 'use client';
 import {useMemo,useState} from 'react';
 import BusinessSubmission from '../components/business-submission';
+import WhatsappSubmission from '../components/whatsapp-submission';
 import ContactButtons from '../components/contact-buttons';
-import {showPreviews} from '../lib/features';
+import {onlineSubmissions,showPreviews} from '../lib/features';
 import {Search,MapPin,Store,Menu,ArrowUpRight,ShieldCheck,Plus,SlidersHorizontal,Map,List,Navigation,ChevronDown,X,ShoppingBasket,CarFront} from 'lucide-react';
 type Biz={name:string;hub:string;cat:string;detail:string;source:string;phone?:string;description?:string;hours?:string;address?:string;rating?:string};
 const data:Biz[]=[
@@ -71,6 +72,7 @@ const data:Biz[]=[
 ];
 const hubs=['All areas','Showground','Mungate','Mverechena','Other Domboshava'];
 const cats=['All categories','Groceries & retail','Markets & produce','Health & wellness','Agriculture','Hardware & building','Food & drink','Shopping centres','Services','Arts & crafts','Tourism & accommodation','Education & community'];
+const Submission=onlineSubmissions?BusinessSubmission:WhatsappSubmission;
 export default function Home(){const[hub,setHub]=useState('All areas'),[cat,setCat]=useState('All categories'),[q,setQ]=useState(''),[view,setView]=useState<'list'|'map'>('list'),[claim,setClaim]=useState<Biz|null|undefined>(undefined),[menu,setMenu]=useState(false),[expanded,setExpanded]=useState<string|null>(null);
 const rows=useMemo(()=>data.filter(b=>(hub==='All areas'||b.hub===hub)&&(cat==='All categories'||b.cat===cat)&&(`${b.name} ${b.detail} ${b.cat}`.toLowerCase().includes(q.toLowerCase()))),[hub,cat,q]);
 return <main><header className="top"><a className="brand" href="#top"><i><Store/></i><span>ChengetAi <b>Market</b><small>LOCAL BUSINESSES. CLOSER TO YOU.</small></span></a><nav className={menu?'nav show':'nav'}><a href="#discover">Discover</a>{showPreviews&&<><a href="/marketplace">Marketplace</a><a href="/rides">Book a tuk-tuk</a></>}<a href="#how">How it works</a><a href="#community">Community</a></nav><button className="add" onClick={()=>setClaim(null)}><Plus size={16}/> Add your business</button><button className="hamb" onClick={()=>setMenu(!menu)}><Menu/></button></header>
@@ -86,4 +88,4 @@ return <main><header className="top"><a className="brand" href="#top"><i><Store/
 <section className="community" id="community"><i><Store/></i><div><label className="eyebrow">BUILT WITH THE COMMUNITY</label><h2>Know a business we're missing?</h2><p>Help neighbours discover local shops, services and traders. You can also claim a listing that's already here.</p></div><button onClick={()=>setClaim(null)}>Suggest a business <Plus/></button></section>
 <section className="how" id="how"><label className="eyebrow">SIMPLE. LOCAL. USEFUL.</label><h2>Made for the way we do business.</h2><div className="steps"><article><i>01</i><b>Discover</b><p>Search local businesses by name, service or neighbourhood.</p></article><article><i>02</i><b>Connect</b><p>Reach businesses directly when contact details are available.</p></article><article><i>03</i><b>Make it yours</b><p>Owners can claim existing listings and request updates after verification.</p></article></div></section>
 <footer><a className="brand" href="#top"><i><Store/></i><span>ChengetAi <b>Market</b><small>LOCAL BUSINESSES. CLOSER TO YOU.</small></span></a><span>Starting in Domboshava, Zimbabwe.</span><span>© 2026 ChengetAi Market</span></footer>
-{claim!==undefined&&<BusinessSubmission business={claim?{name:claim.name,cat:claim.cat,hub:claim.hub}:null} onClose={()=>setClaim(undefined)}/>}</main>}
+{claim!==undefined&&<Submission business={claim?{name:claim.name,cat:claim.cat,hub:claim.hub}:null} onClose={()=>setClaim(undefined)}/>}</main>}
