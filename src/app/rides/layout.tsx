@@ -1,3 +1,4 @@
+import '../previews.css';
 import { notFound } from 'next/navigation';
 import { showPreviews } from '../../lib/features';
 

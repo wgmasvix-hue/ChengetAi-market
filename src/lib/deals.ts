@@ -1,6 +1,6 @@
 // Current offers, copied from signed business details forms. Rules:
 // - only add a deal the business ticked permission for in section 6;
-// - `business` must match a listing name in app/page.tsx that has a phone number;
+// - `business` must match a listing name in lib/businesses.ts that has a phone number;
 // - `ends` is the last day of the deal (YYYY-MM-DD). It hides itself afterwards.
 // The section stays hidden while there are no current deals.
 //

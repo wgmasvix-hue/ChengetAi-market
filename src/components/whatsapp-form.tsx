@@ -1,13 +1,12 @@
 'use client';
 
 import { FormEvent, ReactNode, useState } from 'react';
-import { MessageCircle, ShieldCheck, X } from 'lucide-react';
+import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { remember, useMemory } from '../lib/memory';
 import { teamWhatsappHref } from '../lib/phone';
-
-export const areas = ['Showground', 'Mungate', 'Mverechena', 'Other Domboshava'];
+import Dialog from './dialog';
 
 type Props = {
-  eyebrow: string;
   title: string;
   intro: string;
   notice: string;
@@ -17,27 +16,28 @@ type Props = {
   children: ReactNode;
 };
 
-export default function WhatsappForm({ eyebrow, title, intro, notice, message, onClose, children }: Props) {
+export default function WhatsappForm({ title, intro, notice, message, onClose, children }: Props) {
   const [link, setLink] = useState('');
+  const { name } = useMemory();
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const href = teamWhatsappHref(message(field => String(form.get(field) ?? '').trim()).filter(Boolean).join('\n'));
+    const value = (field: string) => String(form.get(field) ?? '').trim();
+    const href = teamWhatsappHref(message(value).filter(Boolean).join('\n'));
+    remember.name(value('name'));
     setLink(href);
     window.open(href, '_blank', 'noopener,noreferrer');
   }
 
-  return <div className="backdrop" onClick={onClose}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="whatsapp-form-title" onClick={e => e.stopPropagation()}>
-    <button className="close" onClick={onClose} aria-label="Close"><X/></button>
-    <label className="eyebrow">{eyebrow}</label>
-    <h2 id="whatsapp-form-title">{title}</h2>
+  return <Dialog title={title} onClose={onClose}>
     <p>{intro} We will open WhatsApp with your details filled in. Nothing is sent until you press send there.</p>
     <form onSubmit={submit} onChange={() => setLink('')}>
       {children}
+      <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} placeholder="Full name"/></label>
       <div className="notice"><ShieldCheck/> {notice}</div>
-      <button className="submit" type="submit">Continue on WhatsApp <MessageCircle/></button>
+      <button className="button primary wide" type="submit"><MessageCircle/> Continue on WhatsApp</button>
     </form>
     {link && <p role="status">Press send in WhatsApp to finish. If it did not open, <a href={link} target="_blank" rel="noopener noreferrer">open WhatsApp here</a>.</p>}
-  </div></div>;
+  </Dialog>;
 }

@@ -1,4 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/manrope';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -36,6 +38,8 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+
+export const viewport: Viewport = { themeColor: '#153d2b', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en-ZW"><body>{children}</body></html>;
