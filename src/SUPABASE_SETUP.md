@@ -13,12 +13,9 @@ Never expose the Supabase service-role key to the browser or add it to a `NEXT_P
 
 ## Database
 
-Apply migrations in filename order, including:
+Apply every file in `supabase/migrations` in filename order before setting the environment variables above. Do not skip `202612290001_access_rule_fixes.sql`: it stops users forging verification and reading private phone numbers. `npm test` checks these rules against a temporary database.
 
-- `202612220002_marketplace_listings.sql`
-- `202612220003_shared_business_identity.sql`
-
-The new migration creates shared business profiles, memberships and owner claims. Business suggestions are inserted as pending and remain invisible to public visitors until approved through a trusted moderation workflow. Claims do not grant membership or editing permissions.
+The business identity migration creates shared business profiles, memberships and owner claims. Business suggestions are inserted as pending and remain invisible to public visitors until approved through a trusted moderation workflow. Claims do not grant membership or editing permissions.
 
 ## Phone authentication
 

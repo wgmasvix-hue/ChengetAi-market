@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const created = await fetch(`${url}/rest/v1/business_profiles`, {
       method: 'POST',
       headers: { apikey: anonKey, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=representation' },
-      body: JSON.stringify({ slug, name: businessName, category: typeof body.category === 'string' ? body.category : 'Other', area, listing_status: 'pending', verification_status: 'unverified', created_by: user.id }),
+      body: JSON.stringify({ slug, name: businessName, category: typeof body.category === 'string' ? body.category : 'Other', area, created_by: user.id }),
       cache: 'no-store',
     });
     const createdRows = await created.json().catch(() => []);
@@ -75,8 +75,6 @@ export async function POST(request: NextRequest) {
       claimant_phone: body.claimant_phone.trim(),
       claimant_role: body.claimant_role,
       evidence_note: typeof body.evidence_note === 'string' ? body.evidence_note.trim().slice(0, 2000) : null,
-      phone_verified_at: user.phone_confirmed_at ?? null,
-      status: 'pending',
     }),
     cache: 'no-store',
   });
