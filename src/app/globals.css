@@ -18,3 +18,4 @@
 
 .biz{flex-wrap:wrap}.biz-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.biz-actions .claim{min-height:32px}.claim .flip{transform:rotate(180deg)}
 .contact{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.contact a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--green);border-radius:8px;font-size:12px;font-weight:800;text-decoration:none}.contact svg{width:15px;height:15px}.contact-call{background:var(--green);color:#fff}.contact-wa{background:#fff;color:var(--green)}.contact span{font-size:11px;color:#5f6d64;white-space:nowrap}.contact a:focus-visible,.claim:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.modal textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:7px;font:inherit;resize:vertical}
