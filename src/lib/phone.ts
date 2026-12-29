@@ -10,10 +10,10 @@ export function telHref(phone: string) {
   return `tel:${normalise(phone)}`;
 }
 
-export function whatsappHref(phone: string, businessName: string) {
+export function whatsappHref(phone: string, businessName: string, about?: string) {
   const number = normalise(phone);
   if (!ZW_MOBILE.test(number)) return null;
-  const text = encodeURIComponent(`Hello, I found ${businessName} on ChengetAi Market.`);
+  const text = encodeURIComponent(`Hello, I found ${businessName} on ChengetAi Market.${about ? ` I am asking about this deal: ${about}` : ''}`);
   return `https://wa.me/${number.slice(1)}?text=${text}`;
 }
 
