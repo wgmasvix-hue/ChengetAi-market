@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'ChengetAi Market | Domboshava Local Business Directory & Marketplace',
+    default: 'ChengetAi Market | Domboshava Local Business Directory',
     template: '%s | ChengetAi Market',
   },
   description: 'Discover shops, markets, services, products and local sellers across Domboshava, Zimbabwe. Explore Showground, Chirodzero, Mungate, Mverechena and nearby communities.',
