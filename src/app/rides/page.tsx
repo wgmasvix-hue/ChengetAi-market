@@ -1,0 +1,33 @@
+'use client';
+import Link from 'next/link';
+import {useState} from 'react';
+import {ArrowLeft,ArrowRight,CarFront,MapPin,ShieldCheck,Clock3,Package,Users,Wallet,CheckCircle2,AlertTriangle,Phone,UserRound} from 'lucide-react';
+
+const hubs=['Showground / Chirodzero','Mungate','Mverechena / Zimbiru','Other Domboshava'];
+type Mode='ride'|'delivery'|'driver';
+export default function RidesPage(){
+ const [mode,setMode]=useState<Mode>('ride');
+ const [pickup,setPickup]=useState('Showground / Chirodzero');
+ const [destination,setDestination]=useState('Mungate');
+ const [pickupNote,setPickupNote]=useState('');
+ const [destinationNote,setDestinationNote]=useState('');
+ const [passengers,setPassengers]=useState('1');
+ const [fare,setFare]=useState('');
+ const [phone,setPhone]=useState('');
+ const [name,setName]=useState('');
+ const [vehicle,setVehicle]=useState('Tuk-tuk');
+ const [message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false);
+ function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage('');window.setTimeout(()=>{setBusy(false);setMessage('Your details passed the form check. Live booking and driver dispatch are not connected yet; no driver has been contacted and no trip has been booked.');},350);}
+ return <main className="rides-page">
+  <header className="rides-top"><Link href="/" className="rides-back"><ArrowLeft size={17}/> Market</Link><div className="rides-logo"><span><CarFront/></span><b>ChengetAi <i>Rides</i></b></div><span className="rides-area"><MapPin size={14}/> Domboshava</span></header>
+  <section className="rides-hero"><div className="rides-hero-copy"><span className="rides-kicker">LOCAL RIDES • LOCAL DRIVERS</span><h1>Your journey.<br/><em>Your price.</em></h1><p>Book a tuk-tuk around Domboshava. Agree a fare with a local driver before you travel.</p><div className="rides-points"><span><ShieldCheck/> Verified drivers planned</span><span><Clock3/> Short local trips</span></div></div><div className="rides-illustration"><div className="rides-sun"/><div className="rides-road"/><div className="rides-vehicle"><CarFront size={76}/><b>TUK-TUK</b></div><span className="rides-float rf1">Showground <MapPin/></span><span className="rides-float rf2">Mungate <MapPin/></span></div></section>
+  <section className="rides-workspace"><div className="rides-panel"><div className="rides-panel-head"><div><span className="rides-kicker">GET MOVING</span><h2>What do you need?</h2></div><span className="rides-open">Pilot setup</span></div>
+   <div className="rides-tabs"><button className={mode==='ride'?'active':''} onClick={()=>{setMode('ride');setMessage('')}}><CarFront/> Ride</button><button className={mode==='delivery'?'active':''} onClick={()=>{setMode('delivery');setMessage('')}}><Package/> Delivery</button><button className={mode==='driver'?'active':''} onClick={()=>{setMode('driver');setMessage('')}}><UserRound/> Drive with us</button></div>
+   {mode==='driver'?<form className="rides-form" onSubmit={submit}><h3>Become a ChengetAi driver</h3><p>Register your interest. Driver approval will require identity, licence, vehicle, insurance and applicable operator documents.</p><label>Full name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name"/></label><label>Phone / WhatsApp<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+263 7…"/></label><label>Vehicle type<select value={vehicle} onChange={e=>setVehicle(e.target.value)}><option>Tuk-tuk</option><option>Motorcycle</option><option>Car</option></select></label><label>Operating area<select value={pickup} onChange={e=>setPickup(e.target.value)}>{hubs.map(x=><option key={x}>{x}</option>)}</select></label><button className="rides-submit" disabled={busy}>{busy?'Checking…':'Register interest'} <ArrowRight/></button></form>:<form className="rides-form" onSubmit={submit}><h3>{mode==='ride'?'Request a tuk-tuk':'Send a local delivery'}</h3><p>{mode==='ride'?'Choose where to be picked up and where you are going. Propose a fare drivers can respond to.':'Arrange a small parcel or shop delivery within the pilot area.'}</p><label>Pickup area<select value={pickup} onChange={e=>setPickup(e.target.value)}>{hubs.map(x=><option key={x}>{x}</option>)}</select></label><label>Pickup landmark / directions<input value={pickupNote} onChange={e=>setPickupNote(e.target.value)} placeholder="e.g. near the shops, gate or landmark"/></label><label>{mode==='ride'?'Destination area':'Delivery destination'}<select value={destination} onChange={e=>setDestination(e.target.value)}>{hubs.map(x=><option key={x}>{x}</option>)}</select></label><label>Destination landmark / directions<input value={destinationNote} onChange={e=>setDestinationNote(e.target.value)} placeholder="Add a clear landmark"/></label>{mode==='ride'&&<label className="rides-inline-label"><Users/> Passengers<select value={passengers} onChange={e=>setPassengers(e.target.value)}><option>1</option><option>2</option><option>3</option></select></label>}<label className="rides-inline-label"><Wallet/> Your proposed fare (USD)<input required type="number" min="0.50" step="0.25" value={fare} onChange={e=>setFare(e.target.value)} placeholder="Enter your offer"/></label><label>Your phone / WhatsApp<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+263 7…"/></label><button className="rides-submit" disabled={busy}>{busy?'Checking…':mode==='ride'?'Continue to driver offers':'Continue to delivery offers'} <ArrowRight/></button></form>}
+   {message&&<div className="rides-message" role="status"><AlertTriangle/>{message}</div>}
+   <div className="rides-disclaimer"><AlertTriangle size={16}/> Demo booking interface only. Live driver matching, payments and trip tracking are not yet enabled.</div>
+  </div><aside className="rides-side"><span className="rides-kicker">HOW IT WORKS</span><h2>Fair fares.<br/>Local knowledge.</h2><ol><li><b>1. Set your route</b><span>Choose your pickup and destination landmarks.</span></li><li><b>2. Propose a fare</b><span>Drivers will be able to accept or counter-offer.</span></li><li><b>3. Choose your driver</b><span>Compare verified profiles, vehicle details and ratings.</span></li><li><b>4. Travel with confidence</b><span>Trip sharing, support and safety tools are part of the launch requirements.</span></li></ol><div className="rides-safety"><ShieldCheck/><div><b>Safety comes first</b><span>Only approved drivers and roadworthy, properly insured vehicles should receive live bookings.</span></div></div></aside></section>
+  <footer className="rides-footer"><Link href="/">← Back to ChengetAi Market</Link><span>ChengetAi Rides · Domboshava pilot</span></footer>
+ </main>
+}
