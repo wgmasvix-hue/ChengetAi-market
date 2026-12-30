@@ -16,7 +16,7 @@ export default function SellForm() {
   const memory = useMemory();
   const { signedIn, dialog } = useSignIn();
   const [photos, setPhotos] = useState<Photo[]>([]);
-  const [category, setCategory] = useState(marketCategories[0]);
+  const [category, setCategory] = useState('');
   const [bidding, setBidding] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -70,7 +70,7 @@ export default function SellForm() {
         {photos.length < 5 && <label><Camera/> Add<input className="hidden-input" type="file" accept="image/*" multiple onChange={e => { addPhotos(e.target.files); e.target.value = ''; }}/></label>}
       </div></fieldset>
       <label>What are you selling?<input name="title" required minLength={4} maxLength={90} placeholder="e.g. 4 plastic garden chairs"/></label>
-      <label>Category<select value={category} onChange={e => setCategory(e.target.value)}>{marketCategories.map(x => <option key={x}>{x}</option>)}</select></label>
+      <label>Category<select required value={category} onChange={e => setCategory(e.target.value)}><option value="" disabled>Choose one</option>{marketCategories.map(x => <option key={x}>{x}</option>)}</select></label>
       {!service && <fieldset><legend>How do you want to sell?</legend><div className="choices">
         <button type="button" aria-pressed={!bidding} onClick={() => setBidding(false)}>Fixed price<small>First buyer gets it</small></button>
         <button type="button" aria-pressed={bidding} onClick={() => setBidding(true)}>Let people bid<small>Highest bid wins</small></button>

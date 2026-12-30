@@ -18,7 +18,7 @@ const quick = 'Hello, I want to sell on ChengetAi Marketplace.\nItem: \nPrice: U
 export default function WhatsappSell() {
   const { t, label } = useLanguage();
   const memory = useMemory();
-  const [category, setCategory] = useState(marketCategories[0]);
+  const [category, setCategory] = useState('');
   const [link, setLink] = useState('');
   const [error, setError] = useState('');
   const service = serviceCategories.includes(category);
@@ -49,7 +49,7 @@ export default function WhatsappSell() {
     <a className="button wide" href={teamWhatsappHref(quick)} target="_blank" rel="noopener noreferrer"><MessageCircle/> {t('Skip the form: just WhatsApp us')}</a>
     <form className="form" onSubmit={submit} onChange={() => setLink('')}>
       <label>{t('What are you selling?')}<input name="title" required minLength={4} maxLength={90} placeholder={t('e.g. 4 plastic garden chairs')}/></label>
-      <label>{t('Type of item')}<select value={category} onChange={e => setCategory(e.target.value)}>{marketCategories.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
+      <label>{t('Type of item')}<select required value={category} onChange={e => setCategory(e.target.value)}><option value="" disabled>{t('Choose one')}</option>{marketCategories.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
       <label>{t(service ? 'Price from' : 'Price')}<div className="money">US$<input name="price" type="number" inputMode="decimal" step="0.01" min="0.01" max="1000000" required/></div></label>
       <label className="check"><input type="checkbox" name="offers"/> <span>{t('Buyers can offer another price')}</span></label>
       <label>{t('Area')}<select name="area" required defaultValue={areas.includes(memory.area) ? memory.area : ''} key={memory.area}><option value="" disabled>{t('Choose one')}</option><AreaOptions/></select></label>

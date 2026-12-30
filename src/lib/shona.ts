@@ -27,8 +27,6 @@ export const shona = {
   '{n} businesses': 'Mabhizinesi {n}',
   '{count} in {area}': '{count}: {area}',
   'With phone': 'Ane foni',
-  'Map': 'Mepu',
-  'Hide map': 'Vharai mepu',
   'Clear': 'Bvisai',
   'Details come from public sources. Confirm them before you travel.': 'Mashoko aya akabva kunzvimbo dzinowanikwa neruzhinji. Tangai mabvunza musati masimuka.',
   'Show {n} more': 'Onai mamwe {n}',
@@ -55,9 +53,10 @@ export const shona = {
 
   // One business
   'Save {name}': 'Chengetai {name}',
-  'Details': 'Zvimwe',
-  'Hide details': 'Vharai zvimwe',
-  'Details · no phone number yet': 'Zvimwe · hapasati pane foni',
+  'No phone number yet': 'Hapasati pane foni',
+  'Search everywhere': 'Tsvagai kwese',
+  'Search on Google Maps': 'Tsvagai paGoogle Maps',
+  'Phone': 'Foni',
   'Details for {name}': 'Zvimwe nezve {name}',
   'Address': 'Kero',
   'Hours': 'Nguva dzekuvhura',

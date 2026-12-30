@@ -1,8 +1,8 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, MapPin, Megaphone, Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
+import { ArrowRight, MapPin, Megaphone, Heart, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
 import AlertCount from './alert-count';
 import BusinessCard from './business-card';
 import CategoryIcon from './category-icon';
@@ -24,6 +24,8 @@ import { LanguageButton, useLanguage } from '../lib/language';
 import { searchWords } from '../lib/shona';
 
 const PAGE = 12;
+// Kept while the site stays open, so Back from a business returns to the same list.
+let last = { query: '', category: '', phoneOnly: false, limit: PAGE };
 const searchText = (b: Business) => [b.name, b.cat, businessPlace(b), b.detail, b.address, b.description, searchWords[b.cat]].join(' ').toLowerCase();
 
 export default function Directory({ businesses, ad }: { businesses: Business[]; ad: Ad | null }) {
@@ -32,11 +34,11 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
   const { t, label } = useLanguage();
   const area = isPlace(memory.area) ? memory.area : '';
   const [tab, setTab] = useState<'all' | 'saved'>('all');
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('');
-  const [phoneOnly, setPhoneOnly] = useState(false);
-  const [showMap, setShowMap] = useState(false);
-  const [limit, setLimit] = useState(PAGE);
+  const [query, setQuery] = useState(last.query);
+  const [category, setCategory] = useState(last.category);
+  const [phoneOnly, setPhoneOnly] = useState(last.phoneOnly);
+  const [limit, setLimit] = useState(last.limit);
+  useEffect(() => { last = { query, category, phoneOnly, limit }; }, [query, category, phoneOnly, limit]);
   const [adding, setAdding] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [request, setRequest] = useState<string | null>(null);
@@ -55,9 +57,9 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
   const goTo = (next: 'all' | 'saved') => { setTab(next); document.getElementById('directory')?.scrollIntoView(); };
   const setArea = (value: string) => { remember.area(value); setLimit(PAGE); };
   const pickCategory = (value: string) => { setCategory(value); setLimit(PAGE); };
-  const clearFilters = () => { setArea(''); setCategory(''); setPhoneOnly(false); setQuery(''); };
+  const clearFilters = () => { setArea(''); setCategory(''); setPhoneOnly(false); setQuery(''); setLimit(PAGE); };
   const search = (e: FormEvent) => { e.preventDefault(); remember.searched(query); (document.activeElement as HTMLElement | null)?.blur(); goTo('all'); };
-  const forget = () => { if (window.confirm(t('Forget your saved businesses, recent contacts, searches, area and name on this device, and sign out?'))) { remember.forgetAll(); signOut(); window.caches?.delete('pages-v1'); } };
+  const forget = () => { if (window.confirm(t('Forget your saved businesses, recent contacts, searches, area and name on this device, and sign out?'))) { clearFilters(); remember.forgetAll(); signOut(); window.caches?.delete('pages-v1'); } };
   const card = (b: Business, hidden = false) => <BusinessCard key={slugOf(b)} business={b} hidden={hidden}/>;
 
   return <>
@@ -111,25 +113,24 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
           <button className="text-button" onClick={forget}>{t('Forget everything on this device')}</button>
         </div> : <>
           <h2>{t('Local businesses')}</h2>
-          <label className="area-pick"><MapPin/><select aria-label={t('Area')} value={area} onChange={e => setArea(e.target.value)}><option value="">{t('All areas')} ({businesses.length})</option><AreaOptions used={businesses.map(b => b.hub)}/></select></label>
+          <div className="filters"><label className="area-pick"><MapPin/><select aria-label={t('Area')} value={area} onChange={e => setArea(e.target.value)}><option value="">{t('All areas')} ({businesses.length})</option><AreaOptions used={businesses.map(b => b.hub)}/></select></label>
+            <button className="toggle" aria-pressed={phoneOnly} onClick={() => { setPhoneOnly(!phoneOnly); setLimit(PAGE); }}><Phone/> {t('With phone')}</button></div>
           <div className="chips scroll" role="group" aria-label={t('Category')}>
             {categories.map(x => <button key={x} aria-pressed={category === x} onClick={() => pickCategory(category === x ? '' : x)}><CategoryIcon category={x}/> {label(x)}</button>)}
           </div>
           <div className="toolbar">
             <b role="status">{area ? t('{count} in {area}', { count, area: label(area) }) : count}</b>
-            <button className="toggle" aria-pressed={phoneOnly} onClick={() => { setPhoneOnly(!phoneOnly); setLimit(PAGE); }}><Phone/> {t('With phone')}</button>
-            {sketch && <button className="toggle map-toggle" aria-pressed={showMap} onClick={() => setShowMap(!showMap)}>{showMap ? <List/> : <MapIcon/>} {t(showMap ? 'Hide map' : 'Map')}</button>}
             {filtered && <button className="text-button" onClick={clearFilters}><X/> {t('Clear')}</button>}
           </div>
-          <p className="lead">{t('Details come from public sources. Confirm them before you travel.')}</p>
-
           <div className={sketch ? 'results' : undefined}>
             <div>
               <ul className="cards">{rows.map((b, i) => card(b, i >= limit))}</ul>
               {rows.length > limit && <button className="button wide" onClick={() => setLimit(limit + PAGE)}>{t('Show {n} more', { n: Math.min(PAGE, rows.length - limit) })}</button>}
-              {rows.length === 0 && <div className="empty"><Search/><b>{t('No matching businesses yet')}</b><p>{t('We can ask local shops for you.')}</p><button className="button primary" onClick={() => setRequest(query.trim())}>{t('Ask on WhatsApp')}</button></div>}
+              {rows.length > 0 && <p className="lead">{t('Details come from public sources. Confirm them before you travel.')}</p>}
+              {rows.length === 0 && <div className="empty"><Search/><b>{t('No matching businesses yet')}</b><p>{t('We can ask local shops for you.')}</p><button className="button primary" onClick={() => setRequest(query.trim())}>{t('Ask on WhatsApp')}</button>
+                {(area || category || phoneOnly) && <button className="button" onClick={() => { setArea(''); setCategory(''); setPhoneOnly(false); }}>{t('Search everywhere')}</button>}</div>}
             </div>
-            {sketch && <aside className={showMap ? 'map show' : 'map'} aria-label={t('Area sketch')}>
+            {sketch && <aside className="map" aria-label={t('Area sketch')}>
               <div className="map-canvas"><i className="river"/><i className="path a"/><i className="path b"/>
                 {areaGroups[0].areas.slice(0, 3).map((x, i) => <button key={x} className={`map-pin p${i}`} aria-pressed={area === x} onClick={() => setArea(area === x ? '' : x)}>{x}</button>)}</div>
               <p>{t('A sketch of Domboshava, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.')}</p>

@@ -81,6 +81,12 @@ export const businessPath = (b: Business) => `/business/${slugOf(b)}`;
 export const businessUrl = (b: Business) => siteUrl + businessPath(b);
 export const businessPlace = (b: Business) => placeName(b.hub);
 
+// Where it is on one line, without naming a place twice.
+export function businessAddress(b: Business) {
+  const same = (x: string) => x.toLowerCase().replace(/domboshawa/g, 'domboshava');
+  return [b.detail, ...businessPlace(b).split(', ').filter(x => !same(b.detail).includes(same(x)))].join(', ');
+}
+
 const bySlug = new Map(businesses.map(b => [slugOf(b), b]));
 if (bySlug.size !== businesses.length) throw new Error('Two businesses share the same page address. Give one of them a different slug.');
 
