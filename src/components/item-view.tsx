@@ -1,5 +1,6 @@
 'use client';
 
+import { placeName } from '../lib/areas';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { MapPin, Share2, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { errorText, market, MarketError, money, photoUrl, timeLeft, type ItemDetails, type Person } from '../lib/market';
@@ -92,7 +93,7 @@ export default function ItemView({ id, initial }: { id: string; initial: ItemDet
       <div className="gallery" tabIndex={item.photos.length > 1 ? 0 : undefined} role="group" aria-label="Photos">{item.photos.length ? item.photos.map((x, i) => <div className="item-photo" key={x}><img src={photoUrl(x)} alt={`${item.title}, photo ${i + 1} of ${item.photos.length}`}/></div>) : <div className="item-photo"><ShoppingBag/></div>}</div>
       <div>
         <h1>{item.title}</h1>
-        <p className="card-place"><MapPin/> {item.area}{item.landmark && `, ${item.landmark}`}</p>
+        <p className="card-place"><MapPin/> {placeName(item.area)}{item.landmark && `, ${item.landmark}`}</p>
 
         <div className="bid-box">
           <div className="now"><div><span>{!auction ? 'Price' : item.current_bid === null ? 'Starting price' : open ? 'Highest bid' : 'Final bid'}</span><br/><strong>{money(price)}</strong></div>

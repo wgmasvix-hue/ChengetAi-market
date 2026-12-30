@@ -10,7 +10,7 @@ export type Item = {
   id: string; title: string; listing_type: 'product' | 'service'; category: string; area: string; landmark: string | null; condition: string | null;
   photos: string[]; sale_type: 'fixed' | 'auction'; price: number; current_bid: number | null; bid_count: number; seller_name: string;
   status: 'pending' | 'published' | 'rejected' | 'sold' | 'removed'; duration_days: number; open: boolean; seconds_left: number | null;
-  offers?: boolean; // only on items from lib/items.ts
+  offers?: boolean; from?: boolean; // only on items from lib/items.ts
 };
 export type Person = { name: string; phone: string };
 export type ItemDetails = Item & {
@@ -21,6 +21,13 @@ export type ItemDetails = Item & {
 export type MyItems = { selling: (Item & { review_note: string | null })[]; bidding: (Item & { is_leading: boolean })[] };
 export type MyBusiness = { kind: 'claim' | 'suggestion'; name: string; status: string; note: string | null; slug: string | null };
 export type ManagedBusiness = { slug: string; name: string; area: string; landmark: string | null; address: string | null; hours: string | null; phone: string | null; description: string | null };
+export type Product = { id: string; name: string; description: string; price: number; photo: string | null; available: boolean };
+export type ShopPage = { cover: string | null; delivers: boolean; products: Product[] };
+export type Order = { id: string; number: number; delivery: boolean; address: string; note: string; items: { name: string; price: number; quantity: number }[]; total: number;
+  status: 'new' | 'accepted' | 'ready' | 'completed' | 'cancelled'; at: string };
+export type ShopOrder = Order & Person;
+export type MyOrder = Order & { business: string; slug: string; business_phone: string | null };
+export type ManagedShop = ShopPage & { name: string; orders: ShopOrder[] };
 export type ReviewItem = Item & { description: string; seller_phone: string; reports: string[] };
 
 export class MarketError extends Error {
@@ -110,8 +117,8 @@ async function accessToken() {
 
 // Data ------------------------------------------------------------------------
 
-// Calls a market_* function, or a directory_* one for business reviews.
-export async function market<T = void>(name: string, args: object = {}, group: 'market' | 'directory' = 'market'): Promise<T> {
+// Calls a market_* function, a directory_* one for listings or a shop_* one for orders.
+export async function market<T = void>(name: string, args: object = {}, group: 'market' | 'directory' | 'shop' = 'market'): Promise<T> {
   const token = await accessToken();
   const response = await send(`/rest/v1/rpc/${group}_${name}`, {
     method: 'POST', cache: 'no-store', body: JSON.stringify(args),
@@ -139,7 +146,10 @@ export async function submitBusiness(path: 'business-claims' | 'business-suggest
   if (!response.ok) throw new MarketError(data?.error ?? 'Something went wrong. Please try again.', response.status);
 }
 
-export const photoUrl = (path: string, small = false) => path.startsWith('/') ? path : `${url}/storage/v1/object/public/listing-photos/${small ? path.replace(/\.jpg$/, '-s.jpg') : path}`;
+export const photoUrl = (path: string, small = false) => {
+  const file = small ? path.replace(/\.jpg$/, '-s.jpg') : path;
+  return file.startsWith('/items/') ? file : `${url}/storage/v1/object/public/listing-photos/${file}`;
+};
 
 // Redrawing the picture shrinks it and drops hidden data such as GPS location.
 async function resize(file: Blob, side: number, limit: number): Promise<Blob> {

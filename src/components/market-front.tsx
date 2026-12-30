@@ -3,10 +3,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Search, X } from 'lucide-react';
-import { areas } from '../lib/businesses';
+import { inPlace, placeName } from '../lib/areas';
 import { onlineSubmissions } from '../lib/features';
 import { useLanguage } from '../lib/language';
 import { errorText, market, marketCategories, type Item } from '../lib/market';
+import type { Ad } from '../lib/ads';
+import { advertiseHref } from '../lib/phone';
+import AdSlot from './ad-slot';
+import AreaOptions from './area-options';
 import CategoryIcon from './category-icon';
 import ItemCard from './item-card';
 import RequestForm from './request-form';
@@ -20,12 +24,12 @@ const browse = (f: Filters, offset = 0) => market<Item[]>('browse', { p_query: f
 // `local` is newest last, the order in which items are added to lib/items.ts.
 function browseLocal(local: Item[], f: Filters) {
   const words = f.query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = local.toReversed().filter(x => (!f.category || x.category === f.category) && (!f.area || x.area === f.area) && (!f.sale || Boolean(x.offers))
-    && words.every(w => `${x.title} ${x.category} ${x.area} ${x.landmark ?? ''}`.toLowerCase().includes(w)));
+  const found = local.toReversed().filter(x => (!f.category || x.category === f.category) && inPlace(x.area, f.area) && (!f.sale || Boolean(x.offers))
+    && words.every(w => `${x.title} ${x.category} ${placeName(x.area)} ${x.landmark ?? ''}`.toLowerCase().includes(w)));
   return f.sort === 'low' ? found.sort((a, b) => a.price - b.price) : found;
 }
 
-export default function MarketFront({ local }: { local: Item[] }) {
+export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | null }) {
   const { t, label } = useLanguage();
   const [filters, setFilters] = useState(start);
   const [offset, setOffset] = useState(0);
@@ -68,7 +72,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
   return <>
     <main>
     <section className="band shop-hero">
-      <h1>{t('Buy and sell around Domboshava')}</h1>
+      <h1>{t('Buy and sell around Harare')}</h1>
       <p>{t('From chickens to chairs. Deal directly with people near you, with no fees.')}</p>
       {!empty && <form className="search" role="search" onSubmit={e => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
         <Search/><input type="search" enterKeyHint="search" aria-label={t('Search items')} maxLength={100} value={filters.query} onChange={e => set({ query: e.target.value })} placeholder={t('Maize, chairs, phone…')}/>
@@ -79,6 +83,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
       </div>
     </section>
 
+    <AdSlot ad={ad}/>
     <div className="market">
       {empty ? <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p><Link className="button primary" href="/marketplace/sell">{t('Sell something')}</Link></div> : <>
         <div className="chips scroll" role="group" aria-label={t('Type of item')}>
@@ -87,7 +92,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
         <div className="toolbar">
           <select aria-label={t('How it is sold')} value={filters.sale} onChange={e => set({ sale: e.target.value })}><option value="">{t('All prices')}</option>
             {onlineSubmissions ? <><option value="auction">Open for bids</option><option value="fixed">{t('Fixed price')}</option></> : <option value="offers">{t('Open to offers')}</option>}</select>
-          <select aria-label={t('Area')} value={filters.area} onChange={e => set({ area: e.target.value })}><option value="">{t('All areas')}</option>{areas.map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
+          <select aria-label={t('Area')} value={filters.area} onChange={e => set({ area: e.target.value })}><option value="">{t('All areas')}</option><AreaOptions used={onlineSubmissions ? undefined : local.map(x => x.area)}/></select>
           <select aria-label={t('Sort')} value={filters.sort} onChange={e => set({ sort: e.target.value })}><option value="new">{t('Newest')}</option>{onlineSubmissions && <option value="ending">Ending soon</option>}<option value="low">{t('Lowest price')}</option></select>
           {filtered && <button className="text-button" onClick={() => set(start)}><X/> {t('Clear')}</button>}
         </div>
@@ -107,7 +112,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
       <ul className="safety">{(['Never send money before you have seen the item.', 'Meet in a busy public place, in daylight.', 'Never share a code that was sent to your phone.', 'We never handle money or delivery, and we never ask you to pay us.'] as const).map(x => <li key={x}>{t(x)}</li>)}</ul>
     </div>
     </main>
-    <footer className="band"><b>ChengetAi Marketplace</b><Link href="/">{t('Find a local business')}</Link></footer>
+    <footer className="band"><b>ChengetAi Marketplace</b><a href={advertiseHref} target="_blank" rel="noopener noreferrer">{t('Advertise with us')}</a><Link href="/">{t('Find a local business')}</Link></footer>
     {asking && <RequestForm item={filters.query} area={filters.area} onClose={() => setAsking(false)}/>}
   </>;
 }

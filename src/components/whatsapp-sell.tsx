@@ -1,8 +1,9 @@
 'use client';
 
+import AreaOptions from './area-options';
+import { areas } from '../lib/areas';
 import { FormEvent, useState } from 'react';
 import { Camera, MessageCircle } from 'lucide-react';
-import { areas } from '../lib/businesses';
 import { useLanguage } from '../lib/language';
 import { marketCategories, money, serviceCategories } from '../lib/market';
 import { remember, useMemory } from '../lib/memory';
@@ -51,7 +52,7 @@ export default function WhatsappSell() {
       <label>{t('Type of item')}<select value={category} onChange={e => setCategory(e.target.value)}>{marketCategories.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
       <label>{t(service ? 'Price from' : 'Price')}<div className="money">US$<input name="price" type="number" inputMode="decimal" step="0.01" min="0.01" max="1000000" required/></div></label>
       <label className="check"><input type="checkbox" name="offers"/> <span>{t('Buyers can offer another price')}</span></label>
-      <label>{t('Area')}<select name="area" defaultValue={areas.includes(memory.area) ? memory.area : areas[0]} key={memory.area}>{areas.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
+      <label>{t('Area')}<select name="area" required defaultValue={areas.includes(memory.area) ? memory.area : ''} key={memory.area}><option value="" disabled>{t('Choose one')}</option><AreaOptions/></select></label>
       <label>{t('Your name')}<input name="name" key={`name ${memory.name}`} autoComplete="name" required minLength={2} maxLength={120} defaultValue={memory.name}/></label>
       <label>{t('Phone number for buyers')}<input name="phone" type="tel" autoComplete="tel" required maxLength={20} placeholder="077 123 4567"/></label>
       <label className="check"><input type="checkbox" name="agree" required/> <span>{t('Show my name and this phone number with the item, so buyers can contact me.')}</span></label>

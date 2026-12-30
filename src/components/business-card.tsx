@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, MapPin, Share2 } from 'lucide-react';
-import { businessPath, type Business } from '../lib/businesses';
+import { businessPlace, businessPath, type Business } from '../lib/businesses';
 import BusinessDetails from './business-details';
 import CategoryIcon from './category-icon';
 import ClaimButton from './claim-button';
@@ -20,7 +20,7 @@ export default function BusinessCard({ business: b, hidden }: { business: Busine
       <span className="card-icon"><CategoryIcon category={b.cat}/></span>
       <div className="card-text">
         <h3><Link href={businessPath(b)} prefetch={false}>{b.name}</Link></h3>
-        <p className="card-kind">{label(b.cat)} · {label(b.hub)}</p>
+        <p className="card-kind">{label(b.cat)} · {businessPlace(b)}</p>
         <p className="card-place"><MapPin/> {b.detail}</p>
       </div>
       <SaveButton name={b.name}/>

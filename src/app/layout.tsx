@@ -8,15 +8,17 @@ import { siteUrl } from '../lib/site';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'ChengetAi Market | Domboshava Local Business Directory',
+    default: 'ChengetAi Market | Harare and Domboshava business directory',
     template: '%s | ChengetAi Market',
   },
-  description: 'Discover shops, markets, services, products and local sellers across Domboshava, Zimbabwe. Explore Showground, Chirodzero, Mungate, Mverechena and nearby communities.',
+  description: 'Discover shops, markets, services, products and local sellers across Harare and Domboshava, Zimbabwe.',
   applicationName: 'ChengetAi Market',
   appleWebApp: { capable: true, title: 'ChengetAi', statusBarStyle: 'default' },
   category: 'local business directory',
   keywords: [
+    'Harare businesses',
     'Domboshava businesses',
+    'Harare marketplace',
     'Domboshava marketplace',
     'Showground shops',
     'Chirodzero businesses',
@@ -27,15 +29,15 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'ChengetAi Market | Find local businesses and services',
-    description: 'Discover local shops, markets, products and services around Domboshava, Zimbabwe.',
+    description: 'Discover local shops, markets, products and services around Harare and Domboshava, Zimbabwe.',
     type: 'website',
     locale: 'en_ZW',
     siteName: 'ChengetAi Market',
   },
   twitter: {
     card: 'summary',
-    title: 'ChengetAi Market | Domboshava',
-    description: 'Discover local businesses, products and services around Domboshava, Zimbabwe.',
+    title: 'ChengetAi Market | Harare and Domboshava',
+    description: 'Discover local businesses, products and services around Harare and Domboshava, Zimbabwe.',
   },
   robots: {
     index: true,

@@ -1,3 +1,4 @@
+import { placeName } from './areas';
 import { siteUrl } from './site';
 
 export type Business = {
@@ -7,7 +8,6 @@ export type Business = {
   confirmed?: boolean; // the owner's claim was approved
 };
 
-export const areas = ['Showground', 'Mungate', 'Mverechena', 'Other Domboshava'];
 export const categories = ['Groceries & retail', 'Markets & produce', 'Health & wellness', 'Agriculture', 'Hardware & building', 'Food & drink', 'Shopping centres', 'Services', 'Arts & crafts', 'Tourism & accommodation', 'Education & community'];
 
 export const businesses: Business[] = [
@@ -79,7 +79,7 @@ const slugify = (name: string) => name.toLowerCase().normalize('NFKD').replace(/
 export const slugOf = (b: Business) => b.slug ?? slugify(b.name);
 export const businessPath = (b: Business) => `/business/${slugOf(b)}`;
 export const businessUrl = (b: Business) => siteUrl + businessPath(b);
-export const businessPlace = (b: Business) => b.hub === 'Other Domboshava' ? 'Domboshava' : `${b.hub}, Domboshava`;
+export const businessPlace = (b: Business) => placeName(b.hub);
 
 const bySlug = new Map(businesses.map(b => [slugOf(b), b]));
 if (bySlug.size !== businesses.length) throw new Error('Two businesses share the same page address. Give one of them a different slug.');

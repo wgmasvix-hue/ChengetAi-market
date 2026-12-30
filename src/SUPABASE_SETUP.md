@@ -49,6 +49,8 @@ SMS codes cost money. Set low SMS rate limits in Supabase Auth and a spending li
 
 - A claim can create a pending business review record for a legacy directory entry that has not yet been migrated into the database. It does not silently grant ownership.
 - Confirmed owners can edit their phone, hours, location and description under **My items**. Only a reviewer can change the name, category or area.
-- There are no SMS, WhatsApp or push alerts. A number on **My items** shows when someone is outbid, wins, or has requests to review, but only while the site is open.
+- They also get **Orders and products** there: products with prices and photos, a photo for the top of their page, delivery on or off, and each order from new to completed. The database works out every total from the business's own prices. There is no online payment; customers pay the business directly.
+- Only businesses with a confirmed owner can take orders. Revoking the membership stops ordering at once.
+- There are no SMS, WhatsApp or push alerts. A number on **My items** shows when someone is outbid, wins, gets an order, or has requests to review, but only while the site is open.
 - The marketplace has not yet been tried against a hosted Supabase project. Test it with two phones before announcing it.
 - No service-role credential is required by the public onboarding routes.

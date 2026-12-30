@@ -21,7 +21,7 @@ ${section(2, 'Contact', `
 <div class="g2">${line('Business phone', '+263')}${line('WhatsApp', '+263')}</div>
 <div class="opts">${boxes(['WhatsApp is the same number', 'I rang it and it works', 'WhatsApp message delivered'])}</div>`)}
 ${section(3, 'Location', `
-<div class="opts"><b>Area</b>${boxes(['Showground', 'Mungate', 'Mverechena', 'Other Domboshava'])}</div>
+<div class="opts"><b>Area</b>${boxes(['Showground', 'Mungate', 'Mverechena', 'Other Domboshava', 'Harare suburb: ________________'])}</div>
 <div class="g2">${line('Shop or stand, centre, road')}${line('Nearest landmark')}</div>
 <div class="g2">${line('Latitude', 'e.g. -17.xxxxx')}${line('Longitude', 'e.g. 31.xxxxx')}</div>
 <p>Stand at the entrance to take the pin. Leave it blank if you are not there; never guess.</p>`)}

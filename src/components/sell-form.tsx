@@ -1,10 +1,11 @@
 'use client';
 
+import AreaOptions from './area-options';
+import { areas } from '../lib/areas';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, X } from 'lucide-react';
 import { useSignIn } from './sign-in';
-import { areas } from '../lib/businesses';
 import { errorText, market, marketCategories, serviceCategories, uploadPhoto } from '../lib/market';
 import { remember, useMemory } from '../lib/memory';
 
@@ -77,7 +78,7 @@ export default function SellForm() {
       <label>{auction ? 'Lowest price you will accept' : service ? 'Price from' : 'Price'}<div className="money">US$<input name="price" type="number" inputMode="decimal" step="0.01" min="0.01" max="1000000" required/></div>
         {auction && <small>Bidding starts here, and you should sell to the highest bidder.</small>}</label>
       {auction && <label>Bidding stays open for<select name="days" defaultValue="3"><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option></select></label>}
-      <label>Area<select name="area" defaultValue={areas.includes(memory.area) ? memory.area : areas[0]} key={memory.area}>{areas.map(x => <option key={x}>{x}</option>)}</select></label>
+      <label>Area<select name="area" required defaultValue={areas.includes(memory.area) ? memory.area : ''} key={memory.area}><option value="" disabled>Choose one</option><AreaOptions/></select></label>
       <label>Your name<input name="name" key={memory.name} autoComplete="name" required minLength={2} maxLength={120} defaultValue={memory.name}/><small>Shown on the item. Signed-in buyers can ask to see your phone number.</small></label>
       <details><summary>Add more details (optional)</summary><div className="form">
         {!service && <label>Condition<select name="condition" defaultValue=""><option value="">Choose one</option><option>New</option><option>Used, good</option><option>Used, has faults</option><option>Does not apply</option></select></label>}

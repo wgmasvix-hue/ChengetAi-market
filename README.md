@@ -1,6 +1,6 @@
 # ChengetAi Market
 
-Map-first discovery of local businesses across Zimbabwe, starting in Domboshava.
+Map-first discovery of local businesses across Harare and Domboshava, Zimbabwe.
 
 ## Product direction
 
@@ -11,6 +11,8 @@ ChengetAi Market helps residents discover local businesses and helps small busin
 - Showground / Chirodzero
 - Mungate
 - Mverechena / Zimbiru
+
+Harare suburbs and nearby towns are in `src/lib/areas.ts`. A suburb appears in the directory filter once it has a listing.
 
 ## Core principles
 

@@ -1,7 +1,9 @@
 'use client';
 
+import AreaOptions from './area-options';
+import { areas } from '../lib/areas';
 import { FormEvent, useState } from 'react';
-import { areas, businesses, categories, newSlug, slugOf } from '../lib/businesses';
+import { businesses, categories, newSlug, slugOf } from '../lib/businesses';
 import { errorText, market, type Person } from '../lib/market';
 import { international } from '../lib/phone';
 import Dialog from './dialog';
@@ -57,7 +59,7 @@ function ApproveForm({ item, claim, listings, match, onDone, onClose }: { item: 
       <div key={slug}>
         <label>Name<input name="name" required minLength={2} maxLength={120} defaultValue={start.name}/></label>
         <label>Category<select name="category" defaultValue={categories.includes(start.category) ? start.category : 'Services'}>{categories.map(x => <option key={x}>{x}</option>)}</select></label>
-        <label>Area<select name="area" defaultValue={areas.includes(start.area) ? start.area : 'Other Domboshava'}>{areas.map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>Area<select name="area" required defaultValue={areas.includes(start.area) ? start.area : ''}><option value="" disabled>Choose one</option><AreaOptions/></select></label>
         <label>Where it is<input name="landmark" maxLength={200} defaultValue={start.landmark}/></label>
         <label>Address<input name="address" maxLength={200} defaultValue={start.address}/></label>
         <label>Hours<input name="hours" maxLength={200} defaultValue={start.hours}/></label>

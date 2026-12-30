@@ -1,12 +1,13 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import { errorText, market, type ManagedBusiness } from '../lib/market';
 import { international } from '../lib/phone';
 import Dialog from './dialog';
 import ShareButtons from './share-buttons';
 
-export default function ManagedBusinessCard({ business: b, onChange }: { business: ManagedBusiness; onChange: () => void }) {
+export default function ManagedBusinessCard({ business: b, orders, onChange }: { business: ManagedBusiness; orders: number; onChange: () => void }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,7 +35,7 @@ export default function ManagedBusinessCard({ business: b, onChange }: { busines
     {!b.phone && <p>Add a phone number so customers can reach you.</p>}
     {!b.hours && <p>Add your opening hours.</p>}
     {saved && <p role="status">Saved. Customers will see it in about two minutes.</p>}
-    <div className="contact"><button className="button" onClick={() => { setError(''); setOpen(true); }}>Edit details</button></div>
+    <div className="contact"><Link className="button primary" href={`/marketplace/business/${b.slug}`}>Orders and products{orders > 0 && <span className="badge">{orders}</span>}</Link><button className="button" onClick={() => { setError(''); setOpen(true); }}>Edit details</button></div>
     <div className="contact"><ShareButtons business={{ slug: b.slug, name: b.name, hub: b.area, cat: '', detail: '', source: '' }}/></div>
     {open && <Dialog title={b.name} onClose={() => setOpen(false)}>
       <form onSubmit={submit}>

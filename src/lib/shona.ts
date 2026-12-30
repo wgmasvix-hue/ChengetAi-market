@@ -15,7 +15,7 @@ export const shona = {
   'Add': 'Wedzerai',
   'Add a business': 'Wedzerai bhizinesi',
   'Find the good things nearby': 'Wanai zvakanaka zviri pedyo',
-  'Shops, markets and services in Domboshava. Call or WhatsApp them directly.': 'Zvitoro, misika nemasevhisi emuDomboshava. Vafonerei kana kuvanyorera paWhatsApp.',
+  'Shops, markets and services in Harare and Domboshava. Call or WhatsApp them directly.': 'Zvitoro, misika nemasevhisi emuHarare nemuDomboshava. Vafonerei kana kuvanyorera paWhatsApp.',
   'Search': 'Tsvagai',
   'Search businesses': 'Tsvagai mabhizinesi',
   'Cement, pharmacy, groceries…': 'Simende, famasi, girosari…',
@@ -36,12 +36,12 @@ export const shona = {
   'We can ask local shops for you.': 'Tinogona kukubvunzirai kuzvitoro zvemunharaunda.',
   'Ask on WhatsApp': 'Bvunzai paWhatsApp',
   'Area sketch': 'Mufananidzo wenzvimbo',
-  'A sketch, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.': 'Uyu mufananidzo chete, hausi mepu chaiyo. Dzvanyai nzvimbo kuti muone mabhizinesi ariko. Zvitoro zvichaiswa pamepu kana nzvimbo dzazvo dzasimbiswa.',
+  'A sketch of Domboshava, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.': 'Uyu mufananidzo weDomboshava chete, hausi mepu chaiyo. Dzvanyai nzvimbo kuti muone mabhizinesi ariko. Zvitoro zvichaiswa pamepu kana nzvimbo dzazvo dzasimbiswa.',
   "Can't find what you need?": 'Hamuna kuwana zvamunoda?',
   "Tell us the item or service and your budget. We'll ask local businesses for you on WhatsApp.": 'Tiudzei chinhu kana basa ramunoda nemari yamuinayo. Tichakubvunzirai kumabhizinesi emunharaunda paWhatsApp.',
   'Own or know a business?': 'Mune bhizinesi, kana pane ramunoziva?',
   "Add it to the directory for free. If it's already listed, open its details to claim it.": 'Riwedzerei pano pasina muripo. Kana ratovapo, vhurai mashoko aro mutiudze kuti nderenyu.',
-  'Starting in Domboshava, Zimbabwe': 'Tatanga nemuDomboshava, Zimbabwe',
+  'Harare and Domboshava, Zimbabwe': 'Harare neDomboshava, Zimbabwe',
 
   // Saved on this phone
   'Saved businesses': 'Mabhizinesi amakachengeta',
@@ -142,10 +142,11 @@ export const shona = {
   'Open the directory': 'Vhurai mabhizinesi',
 
   // Marketplace
+  'For sale': 'Zviri kutengeswa',
   'Marketplace': 'Musika',
   'Market': 'Musika',
   'Buy and sell with people near you': 'Tengai uye tengesai nevanhu vari pedyo',
-  'Buy and sell around Domboshava': 'Tengai uye tengesai muDomboshava',
+  'Buy and sell around Harare': 'Tengai uye tengesai muHarare',
   'From chickens to chairs. Deal directly with people near you, with no fees.': 'Kubva kuhuku kusvika kumacheya. Taurai mega nevanhu vari pedyo, pasina muripo.',
   'Search items': 'Tsvagai zvinhu',
   'Maize, chairs, phone…': 'Chibage, macheya, foni…',
@@ -186,6 +187,7 @@ export const shona = {
   'e.g. 4 plastic garden chairs': 'semuenzaniso: macheya mana epurasitiki',
   'Price': 'Mutengo',
   'Price from': 'Mutengo unotangira pa',
+  'From {price}': 'Kubva pa{price}',
   'Buyers can offer another price': 'Vatengi vanogona kutaura mumwe mutengo',
   'Skip the form: just WhatsApp us': 'Musazadze fomu: tinyorerei paWhatsApp',
   'Add more details (optional)': 'Wedzerai zvimwe (kana muchida)',
@@ -228,6 +230,13 @@ export const shona = {
   'Vehicles & parts': 'Motokari nemaspare',
   'Transport & delivery': 'Zvekutakura',
 
+  // Adverts
+  'Sponsored': 'Chiziviso',
+  'Advertise with us': 'Shambadzai nesu',
+  'Show your business or offer at the top of this page and the marketplace.': 'Ratidzai bhizinesi kana zvamuri kutengesa pamusoro pepeji ino nepamusika.',
+  'Ask about adverts': 'Bvunzai nezvekushambadza',
+  'Hello, I saw your advert "{title}" on ChengetAi Market.': 'Mhoroi, ndaona chiziviso chenyu "{title}" paChengetAi Market.',
+
   // Business types and areas
   'Groceries & retail': 'Magirosari nezvitoro',
   'Markets & produce': 'Misika nemiriwo',
@@ -242,6 +251,10 @@ export const shona = {
   'Education & community': 'Zvikoro nenharaunda',
   'Other': 'Zvimwewo',
   'Other Domboshava': 'Kumwe muDomboshava',
+  'Other Harare': 'Kumwe muHarare',
+  'City centre (CBD)': 'Mutaundi (CBD)',
+  'Near Harare': 'Pedyo neHarare',
+  'All of {place}': '{place} yese',
 } as const;
 
 // Shona words people may search for. Listings are written in English, so these

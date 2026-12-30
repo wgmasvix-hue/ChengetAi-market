@@ -22,6 +22,8 @@ export function teamWhatsappHref(message: string) {
   return `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
+export const advertiseHref = teamWhatsappHref('Hello, I want to advertise on ChengetAi Market.\nBusiness: \nWhat to advertise: \nHow long: \nName: \nI will send a photo next in this chat.');
+
 // Accepts 077…, 77…, 263… and +263….
 export function international(input: string) {
   const digits = input.replace(/\D/g, '').replace(/^00/, '');
