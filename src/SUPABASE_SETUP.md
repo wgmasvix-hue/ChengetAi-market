@@ -19,11 +19,13 @@ The business identity migration creates shared business profiles, memberships an
 
 ## Phone authentication
 
-Enable Phone authentication and configure an SMS provider in Supabase Auth. The onboarding UI sends an SMS OTP and verifies it through Supabase Auth. SMS delivery, supported country coverage, rate limits and costs depend on the provider configured in the Supabase project.
+Enable Phone authentication and configure an SMS provider in Supabase Auth. For testing, add test phone numbers with fixed codes there; no SMS is sent for them. The onboarding UI sends an SMS OTP and verifies it through Supabase Auth. SMS delivery, supported country coverage, rate limits and costs depend on the provider configured in the Supabase project.
 
 ## Marketplace
 
-The marketplace appears once the two environment variables are set and the site is rebuilt. Without them `/marketplace` returns 404. Setting them also moves claims and business suggestions from WhatsApp to SMS sign-in.
+Without the two environment variables, `/marketplace` works through WhatsApp: sellers send their item to the team, who add it to `lib/items.ts`, and buyers contact the seller or make an offer directly. There is no bidding.
+
+Setting the variables and rebuilding switches on phone sign-in, posting with photos, bidding and **My items**. It also moves claims and business suggestions from WhatsApp to SMS sign-in. Items in `lib/items.ts` keep their page but leave the list, so ask those sellers to post again. Do not set the variables before SMS codes work, or nobody can post, claim or suggest anything.
 
 Every item needs approval. To make someone a reviewer, have them sign in on the site once, then run this in the Supabase SQL editor with their number (digits only, country code first):
 

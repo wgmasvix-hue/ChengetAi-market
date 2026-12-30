@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import ItemCard from '../../../components/item-card';
-import ManagedBusinessCard from '../../../components/managed-business';
-import { useSignIn } from '../../../components/sign-in';
-import { errorText, market, signOut, type ManagedBusiness, type MyBusiness, type MyItems } from '../../../lib/market';
+import ItemCard from '../../../../components/item-card';
+import ManagedBusinessCard from '../../../../components/managed-business';
+import { useSignIn } from '../../../../components/sign-in';
+import { errorText, market, signOut, type ManagedBusiness, type MyBusiness, type MyItems } from '../../../../lib/market';
 
 const tag = (text: string, tone = '') => <span className={`tag ${tone}`}>{text}</span>;
 

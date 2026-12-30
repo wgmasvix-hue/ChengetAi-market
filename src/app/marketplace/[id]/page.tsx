@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import ItemView from '../../../components/item-view';
+import LocalItemView from '../../../components/local-item';
+import { onlineSubmissions } from '../../../lib/features';
+import { isOpen, localItems } from '../../../lib/items';
 import { market, MarketError, money, photoUrl, type ItemDetails } from '../../../lib/market';
 
 type Props = { params: Promise<{ id: string }> };
@@ -9,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 // The visitor's own view, such as a pending advert, loads in the browser.
 const load = cache(async (id: string) => {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!onlineSubmissions || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   try {
     return await market<ItemDetails>('listing', { p_id: id });
   } catch (error) {
@@ -18,8 +21,13 @@ const load = cache(async (id: string) => {
   }
 });
 
+// Items from lib/items.ts keep their address after Supabase is configured.
+const findLocal = (id: string) => localItems.find(x => x.id === id);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const item = await load((await params).id);
+  const { id } = await params;
+  const local = findLocal(id);
+  const item = local ? { ...local, sale_type: 'fixed', current_bid: null } : await load(id);
   if (!item) return { title: 'Item | ChengetAi Market', robots: { index: false } };
   const title = `${item.title}, ${money(item.current_bid ?? item.price)}`;
   const description = `${item.sale_type === 'auction' ? 'Open for bids' : 'For sale'} in ${item.area}. ${item.description.slice(0, 140)}`;
@@ -29,5 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ItemPage({ params }: Props) {
   const { id } = await params;
+  const local = findLocal(id);
+  if (local) return <LocalItemView item={local} open={isOpen(local)}/>;
   return <ItemView id={id} initial={await load(id)}/>;
 }

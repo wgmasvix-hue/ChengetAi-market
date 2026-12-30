@@ -5,6 +5,7 @@ import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { remember, useMemory } from '../lib/memory';
 import { teamWhatsappHref } from '../lib/phone';
 import Dialog from './dialog';
+import { useLanguage } from '../lib/language';
 
 type Props = {
   title: string;
@@ -19,6 +20,7 @@ type Props = {
 export default function WhatsappForm({ title, intro, notice, message, onClose, children }: Props) {
   const [link, setLink] = useState('');
   const { name } = useMemory();
+  const { t } = useLanguage();
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,13 +33,13 @@ export default function WhatsappForm({ title, intro, notice, message, onClose, c
   }
 
   return <Dialog title={title} onClose={onClose}>
-    <p>{intro} We will open WhatsApp with your details filled in. Nothing is sent until you press send there.</p>
+    <p>{intro} {t('We will open WhatsApp with your details filled in. Nothing is sent until you press send there.')}</p>
     <form onSubmit={submit} onChange={() => setLink('')}>
       {children}
-      <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} placeholder="Full name"/></label>
+      <label>{t('Your name')}<input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} placeholder={t('Full name')}/></label>
       <div className="notice"><ShieldCheck/> {notice}</div>
-      <button className="button primary wide" type="submit"><MessageCircle/> Continue on WhatsApp</button>
+      <button className="button primary wide" type="submit"><MessageCircle/> {t('Continue on WhatsApp')}</button>
     </form>
-    {link && <p role="status">Press send in WhatsApp to finish. If it did not open, <a href={link} target="_blank" rel="noopener noreferrer">open WhatsApp here</a>.</p>}
+    {link && <p role="status">{t('Press send in WhatsApp to finish. If it did not open,')} <a href={link} target="_blank" rel="noopener noreferrer">{t('open WhatsApp here')}</a>.</p>}
   </Dialog>;
 }

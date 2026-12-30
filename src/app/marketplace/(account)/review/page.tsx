@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import BusinessReviewList, { type BusinessReview } from '../../../components/business-review';
-import { useSignIn } from '../../../components/sign-in';
-import { errorText, market, money, photoUrl, type ReviewItem } from '../../../lib/market';
+import BusinessReviewList, { type BusinessReview } from '../../../../components/business-review';
+import { useSignIn } from '../../../../components/sign-in';
+import { errorText, market, money, photoUrl, type ReviewItem } from '../../../../lib/market';
 
 const tabs = { claims: 'Claims', suggestions: 'New businesses', items: 'Items for sale', approved: 'Approved businesses' };
 type Tab = keyof typeof tabs;
