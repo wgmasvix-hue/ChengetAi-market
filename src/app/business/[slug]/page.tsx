@@ -6,16 +6,21 @@ import BusinessDetails from '../../../components/business-details';
 import CategoryIcon from '../../../components/category-icon';
 import ClaimButton from '../../../components/claim-button';
 import ContactButtons from '../../../components/contact-buttons';
+import ItemCard from '../../../components/item-card';
+import Shop from '../../../components/shop';
 import DealsSection from '../../../components/deals-section';
 import SaveButton from '../../../components/save-button';
 import ShareButtons from '../../../components/share-buttons';
 import { businesses, businessPath, businessPlace, businessUrl, slugOf } from '../../../lib/businesses';
 import { loadBusinesses } from '../../../lib/directory';
 import { Label, LanguageButton, More, T } from '../../../lib/language';
+import { onlineSubmissions } from '../../../lib/features';
+import { asCard, isOpen, localItems } from '../../../lib/items';
 import { teamWhatsappHref } from '../../../lib/phone';
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const revalidate = 3600; // items past their last day drop off
 export const generateStaticParams = () => businesses.map(b => ({ slug: slugOf(b) }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,6 +45,7 @@ export default async function BusinessPage({ params }: Props) {
   const all = await loadBusinesses();
   const business = all.find(b => slugOf(b) === slug);
   if (!business) notFound();
+  const forSale = localItems.filter(x => x.business === slug && isOpen(x)).map(asCard);
   const similar = all.filter(b => b !== business && b.cat === business.cat && b.phone)
     .sort((a, b) => Number(b.hub === business.hub) - Number(a.hub === business.hub)).slice(0, 4);
 
@@ -55,13 +61,15 @@ export default async function BusinessPage({ params }: Props) {
           <span className="card-icon"><CategoryIcon category={business.cat}/></span>
           <div className="card-text">
             <h1>{business.name}</h1>
-            <p><Label>{business.cat}</Label> · <Label>{business.hub}</Label></p>
+            <p><Label>{business.cat}</Label> · {businessPlace(business)}</p>
             <p className="card-place"><MapPin/> {business.detail}</p>
           </div>
           <SaveButton name={business.name}/>
         </div>
         {business.phone ? <ContactButtons name={business.name} phone={business.phone}/>
           : <p className="notice"><span><T say="We don't have a phone number for this business yet."/> <a href={teamWhatsappHref(`Hello, I have a phone number for ${business.name} (${business.hub}) on ChengetAi Market: `)} target="_blank" rel="noopener noreferrer"><T say="Send it to us on WhatsApp"/></a></span></p>}
+        {onlineSubmissions && business.confirmed && <Shop slug={slug} name={business.name}/>}
+        {forSale.length > 0 && <><h2><T say="For sale"/></h2><ul className="items">{forSale.map(x => <ItemCard key={x.id} item={x}/>)}</ul></>}
         <div className="card-details"><BusinessDetails business={business}/></div>
         <h2><T say="Share this business"/></h2>
         <ShareButtons business={business}/>
@@ -73,6 +81,6 @@ export default async function BusinessPage({ params }: Props) {
           <ul className="links">{similar.map(b => <li key={slugOf(b)}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span><Label>{b.hub}</Label></span></Link></li>)}</ul></>}
       </section>
     </main>
-    <footer className="band"><b>ChengetAi Market</b><span><T say="Starting in Domboshava, Zimbabwe"/> · © 2026</span></footer>
+    <footer className="band"><b>ChengetAi Market</b><span><T say="Harare and Domboshava, Zimbabwe"/> · © 2026</span></footer>
   </>;
 }

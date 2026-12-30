@@ -4,8 +4,8 @@ import { ShoppingBag } from 'lucide-react';
 import { MarketNav } from '../../components/market-nav';
 import { LanguageButton } from '../../lib/language';
 
-const title = 'ChengetAi Marketplace | Buy and sell in Domboshava';
-const description = 'Buy and sell around Domboshava. Buyers and sellers deal with each other directly.';
+const title = 'ChengetAi Marketplace | Buy and sell in Harare';
+const description = 'Buy and sell around Harare and Domboshava. Buyers and sellers deal with each other directly.';
 export const metadata: Metadata = { title, description, openGraph: { title, description, siteName: 'ChengetAi Market' } };
 
 export default function MarketplaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {

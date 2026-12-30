@@ -1,4 +1,5 @@
-import { areas } from './businesses';
+import { areas } from './areas';
+import { businesses, slugOf } from './businesses';
 import { todayInZimbabwe } from './deals';
 import { marketCategories, type Item } from './market';
 
@@ -19,6 +20,7 @@ import { marketCategories, type Item } from './market';
 export type LocalItem = {
   id: string; title: string; category: string; price: number; from?: boolean; offers?: boolean; description: string; condition?: string;
   area: string; landmark?: string; seller: string; phone: string; photos: string[]; ends: string; sold?: boolean;
+  business?: string; // the end of the seller's page address, to show the item there too
 };
 
 export const localItems: LocalItem[] = [];
@@ -40,6 +42,7 @@ export function checkItems(items = localItems) {
     seen.add(x.id);
     if (!marketCategories.includes(x.category)) wrong(`"${x.category}" is not a category.`);
     if (!areas.includes(x.area)) wrong(`"${x.area}" is not an area.`);
+    if (x.business && !businesses.some(b => slugOf(b) === x.business)) wrong(`no business has the address "${x.business}".`);
     if (!(x.price > 0)) wrong('the price must be more than 0.');
     if (!/^\+\d{10,15}$/.test(x.phone)) wrong('write the phone number like +263770000000.');
     if (x.photos.some(p => !/^\/items\/[\w-]+\.jpg$/.test(p))) wrong('photos look like /items/name-1.jpg.');

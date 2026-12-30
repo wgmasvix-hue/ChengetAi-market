@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Megaphone, Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
+import { ArrowRight, MapPin, Megaphone, Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
 import AlertCount from './alert-count';
 import BusinessCard from './business-card';
 import CategoryIcon from './category-icon';
@@ -10,9 +10,11 @@ import DealsSection from './deals-section';
 import InstallApp from './install-app';
 import RequestForm from './request-form';
 import AdSlot from './ad-slot';
+import AreaOptions from './area-options';
+import { areaGroups, inPlace, isPlace } from '../lib/areas';
 import Dialog from './dialog';
 import Submission from './submission';
-import { areas, categories, slugOf, type Business } from '../lib/businesses';
+import { businessPlace, categories, slugOf, type Business } from '../lib/businesses';
 import type { Ad } from '../lib/ads';
 import { advertiseHref } from '../lib/phone';
 import { onlineSubmissions, showPreviews } from '../lib/features';
@@ -22,13 +24,13 @@ import { LanguageButton, useLanguage } from '../lib/language';
 import { searchWords } from '../lib/shona';
 
 const PAGE = 12;
-const searchText = (b: Business) => [b.name, b.cat, b.hub, b.detail, b.address, b.description, searchWords[b.cat]].join(' ').toLowerCase();
+const searchText = (b: Business) => [b.name, b.cat, businessPlace(b), b.detail, b.address, b.description, searchWords[b.cat]].join(' ').toLowerCase();
 
 export default function Directory({ businesses, ad }: { businesses: Business[]; ad: Ad | null }) {
   const byName = (names: string[]) => names.flatMap(name => businesses.find(b => b.name === name) ?? []);
   const memory = useMemory();
   const { t, label } = useLanguage();
-  const area = areas.includes(memory.area) ? memory.area : '';
+  const area = isPlace(memory.area) ? memory.area : '';
   const [tab, setTab] = useState<'all' | 'saved'>('all');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
@@ -42,11 +44,12 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
   const rows = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     // Businesses people can reach today come first.
-    return [...businesses.filter(b => b.phone), ...businesses.filter(b => !b.phone)].filter(b => (!area || b.hub === area) && (!category || b.cat === category) && (!phoneOnly || b.phone) && words.every(w => searchText(b).includes(w)));
+    return [...businesses.filter(b => b.phone), ...businesses.filter(b => !b.phone)].filter(b => inPlace(b.hub, area) && (!category || b.cat === category) && (!phoneOnly || b.phone) && words.every(w => searchText(b).includes(w)));
   }, [area, businesses, category, phoneOnly, query]);
   const saved = byName(memory.saved);
   const recent = byName(memory.recent).filter(b => !memory.saved.includes(b.name));
   const count = t(rows.length === 1 ? '{n} business' : '{n} businesses', { n: rows.length });
+  const sketch = !area || inPlace(area, 'Domboshava') || area === 'Domboshava'; // the only place drawn so far
   const filtered = Boolean(area || category || phoneOnly || query);
 
   const goTo = (next: 'all' | 'saved') => { setTab(next); document.getElementById('directory')?.scrollIntoView(); };
@@ -76,7 +79,7 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
       <section className="hero band">
         <div>
           <h1>{t('Find the good things nearby')}</h1>
-          <p>{t('Shops, markets and services in Domboshava. Call or WhatsApp them directly.')}</p>
+          <p>{t('Shops, markets and services in Harare and Domboshava. Call or WhatsApp them directly.')}</p>
           <form className="search" role="search" onSubmit={search}>
             <Search/>
             <input type="search" enterKeyHint="search" aria-label={t('Search businesses')} list="recent-searches" value={query} onChange={e => { setQuery(e.target.value); setTab('all'); setLimit(PAGE); }} placeholder={t('Cement, pharmacy, groceries…')}/>
@@ -108,31 +111,29 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
           <button className="text-button" onClick={forget}>{t('Forget everything on this device')}</button>
         </div> : <>
           <h2>{t('Local businesses')}</h2>
-          <div className="chips scroll" role="group" aria-label={t('Area')}>
-            {['', ...areas].map(x => <button key={x} aria-pressed={area === x} onClick={() => setArea(x)}>{x ? label(x) : t('All areas')}</button>)}
-          </div>
+          <label className="area-pick"><MapPin/><select aria-label={t('Area')} value={area} onChange={e => setArea(e.target.value)}><option value="">{t('All areas')} ({businesses.length})</option><AreaOptions used={businesses.map(b => b.hub)}/></select></label>
           <div className="chips scroll" role="group" aria-label={t('Category')}>
             {categories.map(x => <button key={x} aria-pressed={category === x} onClick={() => pickCategory(category === x ? '' : x)}><CategoryIcon category={x}/> {label(x)}</button>)}
           </div>
           <div className="toolbar">
             <b role="status">{area ? t('{count} in {area}', { count, area: label(area) }) : count}</b>
             <button className="toggle" aria-pressed={phoneOnly} onClick={() => { setPhoneOnly(!phoneOnly); setLimit(PAGE); }}><Phone/> {t('With phone')}</button>
-            <button className="toggle map-toggle" aria-pressed={showMap} onClick={() => setShowMap(!showMap)}>{showMap ? <List/> : <MapIcon/>} {t(showMap ? 'Hide map' : 'Map')}</button>
+            {sketch && <button className="toggle map-toggle" aria-pressed={showMap} onClick={() => setShowMap(!showMap)}>{showMap ? <List/> : <MapIcon/>} {t(showMap ? 'Hide map' : 'Map')}</button>}
             {filtered && <button className="text-button" onClick={clearFilters}><X/> {t('Clear')}</button>}
           </div>
           <p className="lead">{t('Details come from public sources. Confirm them before you travel.')}</p>
 
-          <div className="results">
+          <div className={sketch ? 'results' : undefined}>
             <div>
               <ul className="cards">{rows.map((b, i) => card(b, i >= limit))}</ul>
               {rows.length > limit && <button className="button wide" onClick={() => setLimit(limit + PAGE)}>{t('Show {n} more', { n: Math.min(PAGE, rows.length - limit) })}</button>}
               {rows.length === 0 && <div className="empty"><Search/><b>{t('No matching businesses yet')}</b><p>{t('We can ask local shops for you.')}</p><button className="button primary" onClick={() => setRequest(query.trim())}>{t('Ask on WhatsApp')}</button></div>}
             </div>
-            <aside className={showMap ? 'map show' : 'map'} aria-label={t('Area sketch')}>
+            {sketch && <aside className={showMap ? 'map show' : 'map'} aria-label={t('Area sketch')}>
               <div className="map-canvas"><i className="river"/><i className="path a"/><i className="path b"/>
-                {areas.slice(0, 3).map((x, i) => <button key={x} className={`map-pin p${i}`} aria-pressed={area === x} onClick={() => setArea(area === x ? '' : x)}>{x}</button>)}</div>
-              <p>{t('A sketch, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.')}</p>
-            </aside>
+                {areaGroups[0].areas.slice(0, 3).map((x, i) => <button key={x} className={`map-pin p${i}`} aria-pressed={area === x} onClick={() => setArea(area === x ? '' : x)}>{x}</button>)}</div>
+              <p>{t('A sketch of Domboshava, not to scale. Tap an area to filter. Shop pins will appear once locations are confirmed.')}</p>
+            </aside>}
           </div>
         </>}
       </section>
@@ -145,7 +146,7 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
       </section>
     </main>
 
-    <footer className="band"><b>ChengetAi Market</b><span>{t('Starting in Domboshava, Zimbabwe')} · © 2026</span></footer>
+    <footer className="band"><b>ChengetAi Market</b><span>{t('Harare and Domboshava, Zimbabwe')} · © 2026</span></footer>
 
     <nav className="bottom" aria-label="Quick actions">
       <button aria-current={tab === 'all'} onClick={() => goTo('all')}><Store/> {t('Directory')}</button>

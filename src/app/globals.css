@@ -280,3 +280,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--gree
 .ad svg{flex:none;color:var(--green)}
 .gallery .item-photo{position:relative;aspect-ratio:1}
 .gallery img{position:absolute;inset:0}
+.area-pick{position:relative;display:block;max-width:420px;margin-top:14px}
+.area-pick svg{position:absolute;left:14px;top:14px;width:20px;color:var(--green);pointer-events:none}
+.area-pick select{width:100%;min-height:48px;padding:0 12px 0 42px;border:1px solid #b9c6ba;border-radius:12px;background:#fff;font-size:16px;font-weight:600}
+.cover{display:block;width:100%;max-height:360px;margin:16px 0;border-radius:16px;object-fit:cover}
+.products{display:grid;gap:10px;margin:12px 0}
+.products li{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.products li>div:not(.quantity){flex:1;overflow-wrap:anywhere}
+.products img{flex:none;width:72px;height:72px;border-radius:10px;object-fit:cover}
+.products p{font-size:14px;color:var(--muted)}
+.products strong{display:block;font:800 17px var(--display);color:var(--green)}
+.quantity{display:flex;align-items:center;font-weight:700}
+.quantity span{min-width:24px;text-align:center}
+.quantity .icon-button{border:1px solid var(--line);color:var(--green)}
+.order-bar{position:sticky;bottom:12px;z-index:5}
+.card .history{margin:6px 0}
+.tabs.shown{display:flex;margin:12px 0 18px}
+.tabs.shown button{flex:1;justify-content:center;padding:0 8px}
+.photo-field{margin:0;padding:0;border:0;font-size:15px;font-weight:600}
+.modal .photos label{margin:0}
+.modal .check{display:flex;gap:10px;font-weight:400}
+.modal .check input,.form .check input{flex:none;width:24px;min-height:24px;height:24px;margin:0}
+.modal .hidden-input{width:1px;min-height:0;height:1px}
+.button .badge{position:static;color:#fff}
+.market .lead a{color:var(--green);font-weight:700}
+.market>[role=status]{margin-bottom:12px}

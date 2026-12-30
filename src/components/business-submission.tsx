@@ -1,8 +1,9 @@
 'use client';
 
+import AreaOptions from './area-options';
 import { FormEvent, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { areas, categories } from '../lib/businesses';
+import { categories } from '../lib/businesses';
 import { errorText, submitBusiness } from '../lib/market';
 import { remember, useMemory } from '../lib/memory';
 import { international } from '../lib/phone';
@@ -55,7 +56,7 @@ export default function BusinessSubmission({ business, onClose }: { business: Bu
       </> : <>
         <label>Business name<input name="business" required minLength={2} maxLength={120}/></label>
         <label>Category<select name="category">{categories.map(x => <option key={x}>{x}</option>)}</select></label>
-        <label>Area<select name="area">{areas.map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>Area<select name="area" required defaultValue=""><option value="" disabled>Choose one</option><AreaOptions/></select></label>
         <label>Landmark (optional)<input name="landmark" maxLength={180} placeholder="Nearby centre, road or landmark"/></label>
         <label>Business phone (optional)<input name="phone" type="tel" maxLength={30} placeholder="Only a number they agree to publish"/></label>
         <label>What does it offer? (optional)<textarea name="description" rows={3} maxLength={3000}/></label>

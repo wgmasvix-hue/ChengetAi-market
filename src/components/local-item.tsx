@@ -1,5 +1,6 @@
 'use client';
 
+import { placeName } from '../lib/areas';
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { MapPin, MessageCircle, Phone, Share2, ShieldCheck, ShoppingBag } from 'lucide-react';
@@ -28,7 +29,7 @@ export default function LocalItemView({ item, open }: { item: LocalItem; open: b
       <div className="gallery" tabIndex={item.photos.length > 1 ? 0 : undefined} role="group" aria-label={t('Photos')}>{item.photos.length ? item.photos.map((x, i) => <div className="item-photo" key={x}><img src={x} alt={`${item.title}, ${i + 1}/${item.photos.length}`}/></div>) : <div className="item-photo"><ShoppingBag/></div>}</div>
       <div>
         <h1>{item.title}</h1>
-        <p className="card-place"><MapPin/> {label(item.area)}{item.landmark && `, ${item.landmark}`}</p>
+        <p className="card-place"><MapPin/> {placeName(item.area)}{item.landmark && `, ${item.landmark}`}</p>
         <div className="bid-box">
           <div className="now"><div><span>{t('Price')}</span><br/><strong>{price}</strong></div>{open && item.offers && <b>{t('Open to offers')}</b>}</div>
           {open ? <>
