@@ -10,7 +10,7 @@ export type Item = {
   id: string; title: string; listing_type: 'product' | 'service'; category: string; area: string; landmark: string | null; condition: string | null;
   photos: string[]; sale_type: 'fixed' | 'auction'; price: number; current_bid: number | null; bid_count: number; seller_name: string;
   status: 'pending' | 'published' | 'rejected' | 'sold' | 'removed'; duration_days: number; open: boolean; seconds_left: number | null;
-  offers?: boolean; // only on items from lib/items.ts
+  offers?: boolean; from?: boolean; // only on items from lib/items.ts
 };
 export type Person = { name: string; phone: string };
 export type ItemDetails = Item & {
@@ -139,7 +139,10 @@ export async function submitBusiness(path: 'business-claims' | 'business-suggest
   if (!response.ok) throw new MarketError(data?.error ?? 'Something went wrong. Please try again.', response.status);
 }
 
-export const photoUrl = (path: string, small = false) => path.startsWith('/') ? path : `${url}/storage/v1/object/public/listing-photos/${small ? path.replace(/\.jpg$/, '-s.jpg') : path}`;
+export const photoUrl = (path: string, small = false) => {
+  const file = small ? path.replace(/\.jpg$/, '-s.jpg') : path;
+  return file.startsWith('/') ? file : `${url}/storage/v1/object/public/listing-photos/${file}`;
+};
 
 // Redrawing the picture shrinks it and drops hidden data such as GPS location.
 async function resize(file: Blob, side: number, limit: number): Promise<Blob> {

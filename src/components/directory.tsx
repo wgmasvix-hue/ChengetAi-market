@@ -2,16 +2,19 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
+import { ArrowRight, Megaphone, Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
 import AlertCount from './alert-count';
 import BusinessCard from './business-card';
 import CategoryIcon from './category-icon';
 import DealsSection from './deals-section';
 import InstallApp from './install-app';
 import RequestForm from './request-form';
+import AdSlot from './ad-slot';
 import Dialog from './dialog';
 import Submission from './submission';
 import { areas, categories, slugOf, type Business } from '../lib/businesses';
+import type { Ad } from '../lib/ads';
+import { advertiseHref } from '../lib/phone';
 import { onlineSubmissions, showPreviews } from '../lib/features';
 import { signOut } from '../lib/market';
 import { remember, useMemory } from '../lib/memory';
@@ -21,7 +24,7 @@ import { searchWords } from '../lib/shona';
 const PAGE = 12;
 const searchText = (b: Business) => [b.name, b.cat, b.hub, b.detail, b.address, b.description, searchWords[b.cat]].join(' ').toLowerCase();
 
-export default function Directory({ businesses }: { businesses: Business[] }) {
+export default function Directory({ businesses, ad }: { businesses: Business[]; ad: Ad | null }) {
   const byName = (names: string[]) => names.flatMap(name => businesses.find(b => b.name === name) ?? []);
   const memory = useMemory();
   const { t, label } = useLanguage();
@@ -86,6 +89,8 @@ export default function Directory({ businesses }: { businesses: Business[] }) {
 
       <Link className="band to-market" href="/marketplace"><ShoppingBag/><span><b>{t('Marketplace')}</b>{t('Buy and sell with people near you')}</span><ArrowRight/></Link>
 
+      <AdSlot ad={ad}/>
+
       <DealsSection businesses={businesses} area={area}/>
 
       <section className="band" id="directory">
@@ -135,6 +140,7 @@ export default function Directory({ businesses }: { businesses: Business[] }) {
       <section className="band help">
         <div><MessageCircleQuestion/><h2>{t("Can't find what you need?")}</h2><p>{t("Tell us the item or service and your budget. We'll ask local businesses for you on WhatsApp.")}</p><button className="button primary" onClick={() => setRequest('')}>{t('Ask for something')}</button></div>
         <div><Store/><h2>{t('Own or know a business?')}</h2><p>{t("Add it to the directory for free. If it's already listed, open its details to claim it.")}</p><button className="button" onClick={() => setAdding(true)}>{t('Add a business')}</button></div>
+        <div><Megaphone/><h2>{t('Advertise with us')}</h2><p>{t('Show your business or offer at the top of this page and the marketplace.')}</p><a className="button" href={advertiseHref} target="_blank" rel="noopener noreferrer">{t('Ask about adverts')}</a></div>
         <InstallApp/>
       </section>
     </main>

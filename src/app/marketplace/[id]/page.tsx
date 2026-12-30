@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const local = findLocal(id);
   const item = local ? { ...local, sale_type: 'fixed', current_bid: null } : await load(id);
   if (!item) return { title: 'Item | ChengetAi Market', robots: { index: false } };
-  const title = `${item.title}, ${money(item.current_bid ?? item.price)}`;
+  const title = `${item.title}, ${local?.from ? 'from ' : ''}${money(item.current_bid ?? item.price)}`;
   const description = `${item.sale_type === 'auction' ? 'Open for bids' : 'For sale'} in ${item.area}. ${item.description.slice(0, 140)}`;
   const images = item.photos[0] ? [photoUrl(item.photos[0])] : undefined;
   return { title, description, robots: { index: false }, openGraph: { title, description, images, siteName: 'ChengetAi Market' }, twitter: { card: images ? 'summary_large_image' : 'summary', title, description, images } };

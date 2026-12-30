@@ -6,7 +6,9 @@ import { marketCategories, type Item } from './market';
 // WhatsApp from /marketplace/sell and the team adds them here. Rules:
 // - only add an item the seller sent and agreed to publish with their name and phone;
 // - `id` is the web address: small letters, numbers and dashes, never reused;
-// - photos go in public/items, at most 1280 px wide, with location data removed;
+// - `from: true` shows the price as "From US$60", for items made in several sizes;
+// - photos go in public/items, at most 1280 px, with location data removed, each with
+//   a small copy for lists, at most 420 px, named the same plus -s (chair-1.jpg, chair-1-s.jpg);
 // - `ends` is the last day it is shown (YYYY-MM-DD), normally 30 days ahead;
 // - when it sells, set `sold: true` so shared links say so.
 //
@@ -15,7 +17,7 @@ import { marketCategories, type Item } from './market';
 //   description: 'White, two years old, no cracks.', condition: 'Used, good', area: 'Showground', landmark: 'Near the shops',
 //   seller: 'First name', phone: '+263770000000', photos: ['/items/garden-chairs-1.jpg'], ends: '2027-01-31' },
 export type LocalItem = {
-  id: string; title: string; category: string; price: number; offers?: boolean; description: string; condition?: string;
+  id: string; title: string; category: string; price: number; from?: boolean; offers?: boolean; description: string; condition?: string;
   area: string; landmark?: string; seller: string; phone: string; photos: string[]; ends: string; sold?: boolean;
 };
 
@@ -26,7 +28,7 @@ export const isOpen = (item: LocalItem) => !item.sold && item.ends >= todayInZim
 // The shape the item cards use.
 export const asCard = (x: LocalItem): Item => ({
   id: x.id, title: x.title, listing_type: 'product', category: x.category, area: x.area, landmark: x.landmark ?? null, condition: x.condition ?? null, photos: x.photos,
-  sale_type: 'fixed', price: x.price, current_bid: null, bid_count: 0, seller_name: x.seller, status: 'published', duration_days: 30, open: true, seconds_left: null, offers: x.offers,
+  sale_type: 'fixed', price: x.price, current_bid: null, bid_count: 0, seller_name: x.seller, status: 'published', duration_days: 30, open: true, seconds_left: null, offers: x.offers, from: x.from,
 });
 
 export function checkItems(items = localItems) {

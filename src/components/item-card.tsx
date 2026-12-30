@@ -13,7 +13,7 @@ export default function ItemCard({ item, tag }: { item: Item; tag?: ReactNode })
       {tag ?? (bidding && <span className="tag gold">Bidding</span>)}
       {item.offers && <span className="tag">{t('Open to offers')}</span>}
       <h3>{item.title}</h3>
-      <strong>{money(item.current_bid ?? item.price)}</strong>
+      <strong>{item.from ? t('From {price}', { price: money(item.price) }) : money(item.current_bid ?? item.price)}</strong>
       {bidding && <span>{item.bid_count === 0 ? 'No bids yet' : `${item.bid_count} ${item.bid_count === 1 ? 'bid' : 'bids'}`}{item.open && ` · ${timeLeft(item.seconds_left ?? 0)} left`}</span>}
       <span>{label(item.area)}</span>
     </div>

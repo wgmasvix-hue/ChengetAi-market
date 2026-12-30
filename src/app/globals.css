@@ -270,3 +270,13 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--gree
 .form details .form{margin-top:8px}
 .choose{display:grid;gap:10px;margin-top:12px}
 .choose .button{min-height:56px}
+.ad{padding:16px var(--gutter) 0}
+.ad a{display:flex;align-items:center;gap:14px;max-width:760px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none}
+.ad a:hover{border-color:var(--green)}
+.ad img{flex:none;width:96px;height:96px;border-radius:10px;object-fit:cover}
+.ad a>span{flex:1;display:grid;gap:2px;font-size:15px;overflow-wrap:anywhere}
+.ad small{font-size:13px;color:var(--muted)}
+.ad b{font:800 18px/1.25 var(--display);color:var(--forest)}
+.ad svg{flex:none;color:var(--green)}
+.gallery .item-photo{position:relative;aspect-ratio:1}
+.gallery img{position:absolute;inset:0}

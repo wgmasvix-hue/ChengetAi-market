@@ -7,6 +7,9 @@ import { areas } from '../lib/businesses';
 import { onlineSubmissions } from '../lib/features';
 import { useLanguage } from '../lib/language';
 import { errorText, market, marketCategories, type Item } from '../lib/market';
+import type { Ad } from '../lib/ads';
+import { advertiseHref } from '../lib/phone';
+import AdSlot from './ad-slot';
 import CategoryIcon from './category-icon';
 import ItemCard from './item-card';
 import RequestForm from './request-form';
@@ -25,7 +28,7 @@ function browseLocal(local: Item[], f: Filters) {
   return f.sort === 'low' ? found.sort((a, b) => a.price - b.price) : found;
 }
 
-export default function MarketFront({ local }: { local: Item[] }) {
+export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | null }) {
   const { t, label } = useLanguage();
   const [filters, setFilters] = useState(start);
   const [offset, setOffset] = useState(0);
@@ -79,6 +82,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
       </div>
     </section>
 
+    <AdSlot ad={ad}/>
     <div className="market">
       {empty ? <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p><Link className="button primary" href="/marketplace/sell">{t('Sell something')}</Link></div> : <>
         <div className="chips scroll" role="group" aria-label={t('Type of item')}>
@@ -107,7 +111,7 @@ export default function MarketFront({ local }: { local: Item[] }) {
       <ul className="safety">{(['Never send money before you have seen the item.', 'Meet in a busy public place, in daylight.', 'Never share a code that was sent to your phone.', 'We never handle money or delivery, and we never ask you to pay us.'] as const).map(x => <li key={x}>{t(x)}</li>)}</ul>
     </div>
     </main>
-    <footer className="band"><b>ChengetAi Marketplace</b><Link href="/">{t('Find a local business')}</Link></footer>
+    <footer className="band"><b>ChengetAi Marketplace</b><a href={advertiseHref} target="_blank" rel="noopener noreferrer">{t('Advertise with us')}</a><Link href="/">{t('Find a local business')}</Link></footer>
     {asking && <RequestForm item={filters.query} area={filters.area} onClose={() => setAsking(false)}/>}
   </>;
 }

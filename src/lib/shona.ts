@@ -186,6 +186,7 @@ export const shona = {
   'e.g. 4 plastic garden chairs': 'semuenzaniso: macheya mana epurasitiki',
   'Price': 'Mutengo',
   'Price from': 'Mutengo unotangira pa',
+  'From {price}': 'Kubva pa{price}',
   'Buyers can offer another price': 'Vatengi vanogona kutaura mumwe mutengo',
   'Skip the form: just WhatsApp us': 'Musazadze fomu: tinyorerei paWhatsApp',
   'Add more details (optional)': 'Wedzerai zvimwe (kana muchida)',
@@ -227,6 +228,13 @@ export const shona = {
   'Building materials': 'Zvinhu zvekuvakisa',
   'Vehicles & parts': 'Motokari nemaspare',
   'Transport & delivery': 'Zvekutakura',
+
+  // Adverts
+  'Sponsored': 'Chiziviso',
+  'Advertise with us': 'Shambadzai nesu',
+  'Show your business or offer at the top of this page and the marketplace.': 'Ratidzai bhizinesi kana zvamuri kutengesa pamusoro pepeji ino nepamusika.',
+  'Ask about adverts': 'Bvunzai nezvekushambadza',
+  'Hello, I saw your advert "{title}" on ChengetAi Market.': 'Mhoroi, ndaona chiziviso chenyu "{title}" paChengetAi Market.',
 
   // Business types and areas
   'Groceries & retail': 'Magirosari nezvitoro',
