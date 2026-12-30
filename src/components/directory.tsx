@@ -3,9 +3,11 @@
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Heart, List, Map as MapIcon, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
+import AlertCount from './alert-count';
 import BusinessCard from './business-card';
 import CategoryIcon from './category-icon';
 import DealsSection from './deals-section';
+import InstallApp from './install-app';
 import RequestForm from './request-form';
 import Submission from './submission';
 import { areas, categories, slugOf, type Business } from '../lib/businesses';
@@ -43,7 +45,7 @@ export default function Directory({ businesses }: { businesses: Business[] }) {
   const pickCategory = (value: string) => { setCategory(value); setLimit(PAGE); };
   const clearFilters = () => { setArea(''); setCategory(''); setPhoneOnly(false); setQuery(''); };
   const search = (e: FormEvent) => { e.preventDefault(); remember.searched(query); (document.activeElement as HTMLElement | null)?.blur(); goTo('all'); };
-  const forget = () => { if (window.confirm('Forget your saved businesses, recent contacts, searches, area and name on this device, and sign out?')) { remember.forgetAll(); signOut(); } };
+  const forget = () => { if (window.confirm('Forget your saved businesses, recent contacts, searches, area and name on this device, and sign out?')) { remember.forgetAll(); signOut(); window.caches?.delete('pages-v1'); } };
   const card = (b: Business, hidden = false) => <BusinessCard key={slugOf(b)} business={b} hidden={hidden}/>;
 
   return <>
@@ -125,6 +127,7 @@ export default function Directory({ businesses }: { businesses: Business[] }) {
         {marketplace && <div><ShoppingBag/><h2>Buy and sell locally</h2><p>Post what you are selling, set a price or let people bid, then deal with each other directly.</p><Link className="button primary" href="/marketplace">Open the marketplace</Link></div>}
         <div><MessageCircleQuestion/><h2>Can&apos;t find what you need?</h2><p>Tell us the item or service and your budget. We&apos;ll ask local businesses for you on WhatsApp.</p><button className="button primary" onClick={() => setRequest('')}>Ask for something</button></div>
         <div><Store/><h2>Own or know a business?</h2><p>Add it to the directory for free. If it&apos;s already listed, open its details to claim it.</p><button className="button" onClick={() => setAdding(true)}>Add a business</button></div>
+        <InstallApp/>
       </section>
     </main>
 
@@ -132,7 +135,7 @@ export default function Directory({ businesses }: { businesses: Business[] }) {
 
     <nav className="bottom" aria-label="Quick actions">
       <button aria-current={tab === 'all'} onClick={() => goTo('all')}><Store/> Directory</button>
-      {marketplace && <Link href="/marketplace"><ShoppingBag/> Market</Link>}
+      {marketplace && <Link href="/marketplace"><ShoppingBag/> Market<AlertCount/></Link>}
       <button aria-current={tab === 'saved'} onClick={() => goTo('saved')}><Heart/> Saved{saved.length > 0 && ` (${saved.length})`}</button>
       <button onClick={() => setRequest('')}><MessageCircleQuestion/> Ask</button>
       <button onClick={() => setAdding(true)}><Plus/> Add</button>

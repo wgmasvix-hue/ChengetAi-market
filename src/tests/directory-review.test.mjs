@@ -105,3 +105,17 @@ test('taking a business down removes access and frees its address', async () => 
   await approve(await suggest(stranger));
   assert.equal((await live())[0].slug, 'test-shop');
 });
+
+test('confirmed owners edit their own listing, and nobody else can', async () => {
+  const id = await suggest(owner);
+  await approve(id, { p_claim: await claim(owner, id) });
+  const edit = (user, change = {}) => call(user, 'directory_edit', { p_slug: 'test-shop', p_landmark: 'New place', p_address: '', p_hours: 'Daily 8 to 5', p_phone: '+263771234567', p_description: '', ...change });
+  await edit(owner);
+  assert.deepEqual((await call(owner, 'directory_managed')).map(x => [x.landmark, x.hours, x.phone]), [['New place', 'Daily 8 to 5', '+263771234567']]);
+  await assert.rejects(edit(owner, { p_phone: '077' }), /country code/);
+  await assert.rejects(edit(stranger), { code: 'PT403' });
+  await assert.rejects(edit(null), { code: '42501' });
+  assert.deepEqual(await call(stranger, 'directory_managed'), []);
+  await reject(id);
+  await assert.rejects(edit(owner), { code: 'PT403' });
+});

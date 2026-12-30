@@ -238,3 +238,8 @@ footer b{color:var(--forest)}
 .market .modal h2{margin:0;font-size:24px}
 .market h1+.cards,.market .lead+.cards,.market .error+.cards{margin-top:16px}
 @media(max-width:720px){.market .toolbar select{flex:1 1 140px}}
+.offline{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:10px 16px;background:#f8edd0;color:#694b08;font-size:14px;font-weight:600}
+.offline svg{flex:none;width:18px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:#b3363f;color:#fff;font-size:13px;font-weight:700}
+.bottom>*{position:relative}
+.bottom .badge{position:absolute;top:4px;left:50%;margin-left:4px}

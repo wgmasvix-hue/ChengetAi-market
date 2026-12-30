@@ -10,7 +10,7 @@ type Tab = keyof typeof tabs;
 
 export default function ReviewPage() {
   const { userId, signedIn, dialog } = useSignIn();
-  const [tab, setTab] = useState<Tab>('claims');
+  const [chosen, setTab] = useState<Tab | null>(null);
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [directory, setDirectory] = useState<BusinessReview | null>(null);
   const [error, setError] = useState('');
@@ -33,13 +33,17 @@ export default function ReviewPage() {
     setBusy(false);
   }
 
+  const count = (x: Tab) => (x === 'items' ? items : directory?.[x])?.length ?? 0;
+  // Opens on whatever is waiting.
+  const tab = chosen ?? (['claims', 'suggestions', 'items'] as Tab[]).find(count) ?? 'claims';
+
   return <main className="market narrow">
     {dialog}
     <h1>Review</h1>
     {!userId && <button className="button primary" onClick={() => signedIn(() => {})}>Sign in</button>}
     {userId && error && <><p className="error" role="alert">{error}</p><button className="button" onClick={load}>Try again</button></>}
     {items && directory && <>
-      <div className="chips" role="group" aria-label="Show">{(Object.keys(tabs) as Tab[]).map(x => <button key={x} aria-pressed={tab === x} onClick={() => setTab(x)}>{tabs[x]} ({x === 'items' ? items.length : directory[x].length})</button>)}</div>
+      <div className="chips" role="group" aria-label="Show">{(Object.keys(tabs) as Tab[]).map(x => <button key={x} aria-pressed={tab === x} onClick={() => setTab(x)}>{tabs[x]} ({count(x)})</button>)}</div>
       <br/>
       {tab !== 'items' ? <BusinessReviewList data={directory} kind={tab} onChange={load}/> : <>
         {items.length === 0 && <p className="lead">Nothing to review.</p>}

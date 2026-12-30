@@ -172,3 +172,19 @@ test('photos go only into the seller\'s own folder', async () => {
   await assert.rejects(upload(ann, `${seller}/b.jpg`), { code: '42501' });
   await assert.rejects(upload(null, `${seller}/c.jpg`), { code: '42501' });
 });
+
+test('the badge counts what needs attention', async () => {
+  const alerts = user => call(user, 'market_alerts');
+  await create();
+  assert.deepEqual([await alerts(reviewer), await alerts(ann)], [1, 0]);
+  const id = await publish();
+  await bid(ann, id, 10);
+  assert.equal(await alerts(ann), 0);
+  await bid(ben, id, 20);
+  assert.deepEqual([await alerts(ann), await alerts(ben), await alerts(seller)], [1, 0, 0]);
+  await end(id);
+  assert.deepEqual([await alerts(ann), await alerts(ben), await alerts(seller)], [0, 1, 1]);
+  await call(seller, 'market_close', { p_id: id, p_sold: true });
+  assert.deepEqual([await alerts(ben), await alerts(seller)], [0, 0]);
+  await assert.rejects(alerts(null), { code: '42501' });
+});

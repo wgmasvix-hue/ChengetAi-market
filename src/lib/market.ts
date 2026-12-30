@@ -19,6 +19,7 @@ export type ItemDetails = Item & {
 };
 export type MyItems = { selling: (Item & { review_note: string | null })[]; bidding: (Item & { is_leading: boolean })[] };
 export type MyBusiness = { kind: 'claim' | 'suggestion'; name: string; status: string; note: string | null; slug: string | null };
+export type ManagedBusiness = { slug: string; name: string; area: string; landmark: string | null; address: string | null; hours: string | null; phone: string | null; description: string | null };
 export type ReviewItem = Item & { description: string; seller_phone: string; reports: string[] };
 
 export class MarketError extends Error {
