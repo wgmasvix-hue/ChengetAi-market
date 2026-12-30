@@ -4,6 +4,7 @@ export type Business = {
   name: string; hub: string; cat: string; detail: string; source: string;
   phone?: string; description?: string; hours?: string; address?: string; rating?: string;
   slug?: string; // set to the old address when renaming, so shared links keep working
+  confirmed?: boolean; // the owner's claim was approved
 };
 
 export const areas = ['Showground', 'Mungate', 'Mverechena', 'Other Domboshava'];
@@ -74,11 +75,18 @@ export const businesses: Business[] = [
   {name:'Raymond Marufu Grocery Stores',hub:'Other Domboshava',cat:'Groceries & retail',detail:'85WG+238, Domboshawa',phone:'+263 77 869 5609',address:'85WG+238, Domboshawa, Zimbabwe',description:'Local grocery/tuckshop-style store serving nearby households with everyday essentials. Public feedback is based on a small number of reviews.',hours:'Public listing hours appear inconsistent; call before visiting',rating:'5.0/5 (4 public reviews)',source:'Public map listing'}
 ];
 
-export const slugOf = (b: Business) => b.slug ?? b.name.toLowerCase().normalize('NFKD').replace(/['’\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (name: string) => name.toLowerCase().normalize('NFKD').replace(/['’\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugOf = (b: Business) => b.slug ?? slugify(b.name);
 export const businessPath = (b: Business) => `/business/${slugOf(b)}`;
 export const businessUrl = (b: Business) => siteUrl + businessPath(b);
 export const businessPlace = (b: Business) => b.hub === 'Other Domboshava' ? 'Domboshava' : `${b.hub}, Domboshava`;
 
 const bySlug = new Map(businesses.map(b => [slugOf(b), b]));
 if (bySlug.size !== businesses.length) throw new Error('Two businesses share the same page address. Give one of them a different slug.');
-export const findBusiness = (slug: string) => bySlug.get(slug);
+
+// A free page address for a new business. Slugs in use must not be reused.
+export function newSlug(name: string, area: string, used: string[]) {
+  const base = slugify(name) || 'business';
+  const options = [base, `${base}-${slugify(area)}`, ...Array.from({ length: 50 }, (_, i) => `${base}-${i + 2}`)];
+  return options.find(x => !used.includes(x) && !bySlug.has(x))!;
+}

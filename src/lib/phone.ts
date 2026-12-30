@@ -25,3 +25,11 @@ const TEAM_WHATSAPP = '263784457922';
 export function teamWhatsappHref(message: string) {
   return `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
+
+// Accepts 077…, 77…, 263… and +263….
+export function international(input: string) {
+  const digits = input.replace(/\D/g, '').replace(/^00/, '');
+  if (input.trim().startsWith('+') || /^0{2}/.test(input.trim())) return `+${digits}`;
+  if (/^0?7\d{8}$/.test(digits)) return `+263${digits.replace(/^0/, '')}`;
+  return `+${digits}`;
+}

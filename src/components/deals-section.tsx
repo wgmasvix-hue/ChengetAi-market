@@ -3,22 +3,23 @@
 import { useEffect, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import ContactButtons from './contact-buttons';
-import { businesses } from '../lib/businesses';
+import { businesses as listed, slugOf, type Business } from '../lib/businesses';
 import { checkDeals, deals, todayInZimbabwe } from '../lib/deals';
 
-checkDeals(businesses);
+checkDeals(listed);
+const slugFor = (name: string) => slugOf(listed.find(b => b.name === name)!);
 
 const formatDate = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-export default function DealsSection({ area = '', business: only }: { area?: string; business?: string }) {
+export default function DealsSection({ businesses, area = '', only }: { businesses: Business[]; area?: string; only?: Business }) {
   // The page is prerendered, so the date must come from the visitor's browser.
   const [today, setToday] = useState('');
   useEffect(() => setToday(todayInZimbabwe()), []);
 
-  const current = today ? deals.filter(d => d.ends >= today && (!only || d.business === only)).sort((a, b) => a.ends.localeCompare(b.ends)) : [];
+  const current = today ? deals.filter(d => d.ends >= today && (!only || slugFor(d.business) === slugOf(only))).sort((a, b) => a.ends.localeCompare(b.ends)) : [];
   if (current.length === 0) return null;
   const rows = current.flatMap(deal => {
-    const business = businesses.find(b => b.name === deal.business);
+    const business = businesses.find(b => slugOf(b) === slugFor(deal.business));
     return business && (!area || business.hub === area) ? [{ deal, business }] : [];
   });
 

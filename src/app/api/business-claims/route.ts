@@ -11,13 +11,14 @@ export async function POST(request: NextRequest) {
   const auth = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anonKey, authorization: `Bearer ${token}` }, cache: 'no-store' });
   if (!auth.ok) return NextResponse.json({ error: 'Your session is invalid or expired. Please verify your phone again.' }, { status: 401 });
   const user = await auth.json();
+  if (!user?.phone || !user.phone_confirmed_at) return NextResponse.json({ error: 'Sign in with your verified phone number first.' }, { status: 401 });
+  const claimantPhone = `+${String(user.phone).replace(/\D/g, '')}`;
   const body = await request.json().catch(() => null);
   if (
     !body ||
     typeof body.business_name !== 'string' || body.business_name.trim().length < 2 || body.business_name.trim().length > 120 ||
     typeof body.area !== 'string' || body.area.trim().length < 2 ||
     typeof body.claimant_name !== 'string' || body.claimant_name.trim().length < 2 || body.claimant_name.trim().length > 120 ||
-    typeof body.claimant_phone !== 'string' || !/^\+[1-9]\d{7,14}$/.test(body.claimant_phone.trim()) ||
     !['owner', 'manager', 'authorized_representative'].includes(body.claimant_role)
   ) {
     return NextResponse.json({ error: 'Please provide the business and all required claimant details.' }, { status: 400 });
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
     const createdRows = await created.json().catch(() => []);
     if (!created.ok || !Array.isArray(createdRows) || !createdRows[0]?.id) {
       const duplicate = created.status === 409 || created.status === 400;
-      return NextResponse.json({ error: duplicate ? 'A matching business record may already exist. Please contact support so we can link your claim without creating a duplicate.' : 'We could not create a review record for this listing. Please try again or contact support.' }, { status: duplicate ? 409 : created.status || 500 });
+      return NextResponse.json({ error: duplicate ? 'A matching business record may already exist. Please contact support so we can link your claim without creating a duplicate.' : 'We could not create a review record for this listing. Please try again or contact support.' }, { status: duplicate ? 409 : created.ok ? 502 : created.status });
     }
     businessId = createdRows[0].id;
   }
@@ -72,9 +73,9 @@ export async function POST(request: NextRequest) {
       business_id: businessId,
       claimant_id: user.id,
       claimant_name: body.claimant_name.trim(),
-      claimant_phone: body.claimant_phone.trim(),
+      claimant_phone: claimantPhone,
       claimant_role: body.claimant_role,
-      evidence_note: typeof body.evidence_note === 'string' ? body.evidence_note.trim().slice(0, 2000) : null,
+      evidence_note: typeof body.evidence_note === 'string' ? body.evidence_note.trim().slice(0, 2000) || null : null,
     }),
     cache: 'no-store',
   });

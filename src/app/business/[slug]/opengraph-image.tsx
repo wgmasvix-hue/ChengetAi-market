@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
-import { businesses, businessPlace, findBusiness, slugOf } from '../../../lib/businesses';
+import { businesses, businessPlace, slugOf } from '../../../lib/businesses';
+import { loadBusinesses } from '../../../lib/directory';
 
 // The picture shown when a business link is shared on WhatsApp or Facebook.
 export const alt = 'Business name and area on ChengetAi Market';
@@ -8,7 +9,8 @@ export const contentType = 'image/png';
 export const generateStaticParams = () => businesses.map(b => ({ slug: slugOf(b) }));
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const business = findBusiness((await params).slug);
+  const { slug } = await params;
+  const business = (await loadBusinesses()).find(b => slugOf(b) === slug);
   if (!business) return new Response('Not found', { status: 404 });
   return new ImageResponse(
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: '#153d2b', color: '#fff' }}>

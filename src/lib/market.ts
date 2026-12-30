@@ -18,6 +18,8 @@ export type ItemDetails = Item & {
   bids: { amount: number; at: string; bidder: number; you: boolean }[];
 };
 export type MyItems = { selling: (Item & { review_note: string | null })[]; bidding: (Item & { is_leading: boolean })[] };
+export type MyBusiness = { kind: 'claim' | 'suggestion'; name: string; status: string; note: string | null; slug: string | null };
+export type ManagedBusiness = { slug: string; name: string; area: string; landmark: string | null; address: string | null; hours: string | null; phone: string | null; description: string | null };
 export type ReviewItem = Item & { description: string; seller_phone: string; reports: string[] };
 
 export class MarketError extends Error {
@@ -107,9 +109,10 @@ async function accessToken() {
 
 // Data ------------------------------------------------------------------------
 
-export async function market<T = void>(name: string, args: object = {}): Promise<T> {
+// Calls a market_* function, or a directory_* one for business reviews.
+export async function market<T = void>(name: string, args: object = {}, group: 'market' | 'directory' = 'market'): Promise<T> {
   const token = await accessToken();
-  const response = await send(`/rest/v1/rpc/market_${name}`, {
+  const response = await send(`/rest/v1/rpc/${group}_${name}`, {
     method: 'POST', cache: 'no-store', body: JSON.stringify(args),
     headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
   });
@@ -119,6 +122,20 @@ export async function market<T = void>(name: string, args: object = {}): Promise
   // Only messages written for people are shown.
   const readable = data?.code === 'P0001' || /^PT4/.test(data?.code ?? '');
   throw new MarketError(readable ? data.message : response.status === 401 ? 'Please sign in again.' : response.status === 400 ? 'Please check the details and try again.' : 'Something went wrong. Please try again.', response.status);
+}
+
+export async function submitBusiness(path: 'business-claims' | 'business-suggestions', body: object) {
+  const token = await accessToken();
+  if (!token) throw new MarketError('Please sign in again.', 401);
+  let response: Response;
+  try {
+    response = await fetch(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  } catch {
+    throw new MarketError('No connection. Check your internet and try again.', 0);
+  }
+  const data = await response.json().catch(() => null);
+  if (response.status === 401) setSession(null);
+  if (!response.ok) throw new MarketError(data?.error ?? 'Something went wrong. Please try again.', response.status);
 }
 
 export const photoUrl = (path: string, small = false) => `${url}/storage/v1/object/public/listing-photos/${small ? path.replace(/\.jpg$/, '-s.jpg') : path}`;

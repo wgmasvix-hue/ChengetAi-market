@@ -7,7 +7,7 @@ export default function BusinessDetails({ business: b }: { business: Business })
       {b.address && <div><dt>Address</dt><dd>{b.address}</dd></div>}
       {b.hours && <div><dt>Hours</dt><dd>{b.hours}</dd></div>}
       {b.rating && <div><dt>Public rating</dt><dd>{b.rating}</dd></div>}
-      <div><dt>Source</dt><dd>{b.source}. Not yet confirmed by the owner.</dd></div>
+      <div><dt>Source</dt><dd>{b.confirmed ? 'Confirmed by the owner.' : `${b.source}. Not yet confirmed by the owner.`}</dd></div>
     </dl>
   </>;
 }
