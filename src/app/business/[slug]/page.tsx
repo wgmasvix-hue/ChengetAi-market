@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, MapPin, Store } from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Store } from 'lucide-react';
 import BusinessDetails from '../../../components/business-details';
 import CategoryIcon from '../../../components/category-icon';
 import ClaimButton from '../../../components/claim-button';
@@ -11,7 +11,7 @@ import Shop from '../../../components/shop';
 import DealsSection from '../../../components/deals-section';
 import SaveButton from '../../../components/save-button';
 import ShareButtons from '../../../components/share-buttons';
-import { businesses, businessPath, businessPlace, businessUrl, slugOf } from '../../../lib/businesses';
+import { businessAddress, businesses, businessPath, businessPlace, businessUrl, slugOf } from '../../../lib/businesses';
 import { loadBusinesses } from '../../../lib/directory';
 import { Label, LanguageButton, More, T } from '../../../lib/language';
 import { onlineSubmissions } from '../../../lib/features';
@@ -61,13 +61,14 @@ export default async function BusinessPage({ params }: Props) {
           <span className="card-icon"><CategoryIcon category={business.cat}/></span>
           <div className="card-text">
             <h1>{business.name}</h1>
-            <p><Label>{business.cat}</Label> · {businessPlace(business)}</p>
-            <p className="card-place"><MapPin/> {business.detail}</p>
+            <p><Label>{business.cat}</Label></p>
+            <p className="card-place"><MapPin/> {businessAddress(business)}</p>
           </div>
           <SaveButton name={business.name}/>
         </div>
         {business.phone ? <ContactButtons name={business.name} phone={business.phone}/>
           : <p className="notice"><span><T say="We don't have a phone number for this business yet."/> <a href={teamWhatsappHref(`Hello, I have a phone number for ${business.name} (${business.hub}) on ChengetAi Market: `)} target="_blank" rel="noopener noreferrer"><T say="Send it to us on WhatsApp"/></a></span></p>}
+        <a className="button find" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.name}, ${business.address ?? businessAddress(business)}, Zimbabwe`)}`} target="_blank" rel="noopener noreferrer"><Navigation/> <T say="Search on Google Maps"/></a>
         {onlineSubmissions && business.confirmed && <Shop slug={slug} name={business.name}/>}
         {forSale.length > 0 && <><h2><T say="For sale"/></h2><ul className="items">{forSale.map(x => <ItemCard key={x.id} item={x}/>)}</ul></>}
         <div className="card-details"><BusinessDetails business={business}/></div>
@@ -78,7 +79,7 @@ export default async function BusinessPage({ params }: Props) {
       <section className="band">
         {!business.confirmed && <ClaimButton business={business}/>}
         {similar.length > 0 && <><h2><More category={business.cat}/></h2>
-          <ul className="links">{similar.map(b => <li key={slugOf(b)}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span><Label>{b.hub}</Label></span></Link></li>)}</ul></>}
+          <ul className="links">{similar.map(b => <li key={slugOf(b)}><Link href={businessPath(b)} prefetch={false}><b>{b.name}</b><span>{businessPlace(b)}</span></Link></li>)}</ul></>}
       </section>
     </main>
     <footer className="band"><b>ChengetAi Market</b><span><T say="Harare and Domboshava, Zimbabwe"/> · © 2026</span></footer>

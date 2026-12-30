@@ -18,6 +18,7 @@ import RequestForm from './request-form';
 const PAGE = 24;
 const start = { query: '', category: '', area: '', sale: '', sort: 'new' };
 type Filters = typeof start;
+let last = start; // kept while the site stays open, so Back from an item returns to the same list
 
 const browse = (f: Filters, offset = 0) => market<Item[]>('browse', { p_query: f.query, p_category: f.category, p_area: f.area, p_sale: f.sale, p_sort: f.sort, p_offset: offset });
 
@@ -31,7 +32,7 @@ function browseLocal(local: Item[], f: Filters) {
 
 export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | null }) {
   const { t, label } = useLanguage();
-  const [filters, setFilters] = useState(start);
+  const [filters, setFilters] = useState(last);
   const [offset, setOffset] = useState(0);
   const [online, setOnline] = useState<Item[] | null>(null);
   const [ending, setEnding] = useState<Item[]>([]);
@@ -39,6 +40,7 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [asking, setAsking] = useState(false);
+  useEffect(() => { last = filters; }, [filters]);
   const set = (change: Partial<Filters>) => { setFilters({ ...filters, ...change }); setOffset(0); };
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
 
     <AdSlot ad={ad}/>
     <div className="market">
-      {empty ? <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p><Link className="button primary" href="/marketplace/sell">{t('Sell something')}</Link></div> : <>
+      {empty ? <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p></div> : <>
         <div className="chips scroll" role="group" aria-label={t('Type of item')}>
           {marketCategories.map(x => <button key={x} aria-pressed={filters.category === x} onClick={() => set({ category: filters.category === x ? '' : x })}><CategoryIcon category={x}/> {label(x)}</button>)}
         </div>
