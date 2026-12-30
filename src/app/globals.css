@@ -27,7 +27,7 @@ h2{font:800 24px/1.2 var(--display);letter-spacing:-.5px;color:var(--forest)}
 .button.primary{background:var(--green);color:#fff}
 .button:hover{border-color:var(--forest);color:var(--forest)}
 .button.primary:hover{background:var(--forest);color:#fff}
-.button.wide{width:100%}
+.button.wide{width:100%;padding-block:8px;white-space:normal}
 .text-button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--green);font-size:14px;font-weight:700}
 .text-button svg{width:16px;height:16px}
 .text-button[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -180,7 +180,7 @@ footer b{color:var(--forest)}
 .card .save{position:relative;z-index:1}
 
 /* Marketplace */
-.market{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
+.market{max-width:1212px;margin:0 auto;padding:28px 16px 56px}
 .market.narrow{max-width:620px}
 .market h1{font:800 clamp(26px,5vw,36px)/1.15 var(--display);letter-spacing:-.02em;color:var(--forest);overflow-wrap:anywhere}
 .market h2{margin:32px 0 12px;font-size:20px}
@@ -243,3 +243,30 @@ footer b{color:var(--forest)}
 .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:#b3363f;color:#fff;font-size:13px;font-weight:700}
 .bottom>*{position:relative}
 .bottom .badge{position:absolute;top:4px;left:50%;margin-left:4px}
+.top .language{margin-left:auto;padding:0 8px}
+.bottom>*{text-align:center;overflow-wrap:anywhere}
+.top.shop .brand i{background:var(--gold);color:var(--forest)}
+.top [aria-current=page]{background:var(--leaf);color:var(--forest)}
+.shop-hero{background:#fbf3dc}
+.shop-hero h1{font:800 clamp(30px,5vw,48px)/1.1 var(--display);letter-spacing:-.03em;color:var(--forest);text-wrap:balance}
+.shop-hero p{margin:10px 0 18px;font-size:17px}
+.shop-hero .search{margin-bottom:14px}
+.to-market{display:flex;align-items:center;gap:14px;padding-block:16px;background:#fbf3dc;color:var(--forest);text-decoration:none}
+.to-market span{flex:1}
+.to-market b{display:block;font:800 18px var(--display)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;display:grid;gap:4px;align-content:start;padding:16px;border-radius:14px;background:var(--cream)}
+.steps li::before{content:counter(step);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--forest);color:#fff;font-weight:700}
+.steps span{font-size:15px;color:var(--muted)}
+.safety{display:grid;gap:8px;padding-left:20px;list-style:disc}
+.form .check{display:flex;gap:10px;font-weight:400}
+.form .check input{flex:none;width:24px;min-height:24px;height:24px;margin:0}
+.bottom [aria-current=page]{color:var(--forest);font-weight:800;box-shadow:inset 0 3px var(--green)}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-weight:700}
+@media(max-width:480px){.top:has(.language):has(a.text-button) .brand span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+.form summary{display:flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;cursor:pointer}
+.form summary::after{content:'+';margin-left:8px;font-size:20px}
+.form [open] summary::after{content:'−'}
+.form details .form{margin-top:8px}
+.choose{display:grid;gap:10px;margin-top:12px}
+.choose .button{min-height:56px}

@@ -188,3 +188,9 @@ test('the badge counts what needs attention', async () => {
   assert.deepEqual([await alerts(ben), await alerts(seller)], [0, 0]);
   await assert.rejects(alerts(null), { code: '42501' });
 });
+
+test('an item can be posted without a description or condition', async () => {
+  const id = await publish({ p_title: 'Two garden hoes', p_description: '', p_condition: '', p_sale_type: 'fixed', p_price: 5 });
+  const [row] = await db.admin(`select description, condition from marketplace_listings where id = '${id}'`);
+  assert.deepEqual(row, { description: '', condition: null });
+});

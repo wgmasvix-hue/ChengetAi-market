@@ -122,7 +122,7 @@ export default function ItemView({ id, initial }: { id: string; initial: ItemDet
           {notice && <p role="status">{notice}</p>}
         </div>
 
-        <p className="description">{item.description}</p>
+        {item.description && <p className="description">{item.description}</p>}
         <div className="card-details"><dl>
           {item.condition && <div><dt>Condition</dt><dd>{item.condition}</dd></div>}
           <div><dt>Category</dt><dd>{item.category}</dd></div>

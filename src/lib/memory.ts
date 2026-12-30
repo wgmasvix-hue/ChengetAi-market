@@ -7,10 +7,11 @@ export type Memory = {
   searches: string[]; // newest first
   area: string;       // last area filter, '' for all
   name: string;       // reused in the WhatsApp forms
+  lang: '' | 'en' | 'sn'; // '' until the visitor chooses
 };
 
 const KEY = 'chengetai-market:v1';
-const EMPTY: Memory = { saved: [], recent: [], searches: [], area: '', name: '' };
+const EMPTY: Memory = { saved: [], recent: [], searches: [], area: '', name: '', lang: '' };
 const listeners = new Set<() => void>();
 let cache = EMPTY;
 let loaded = false;
@@ -21,7 +22,7 @@ const text = (value: unknown) => typeof value === 'string' ? value : '';
 function read(): Memory {
   try {
     const raw = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') ?? {};
-    return { saved: list(raw.saved), recent: list(raw.recent), searches: list(raw.searches), area: text(raw.area), name: text(raw.name) };
+    return { saved: list(raw.saved), recent: list(raw.recent), searches: list(raw.searches), area: text(raw.area), name: text(raw.name), lang: raw.lang === 'sn' || raw.lang === 'en' ? raw.lang : '' };
   } catch {
     return cache; // Storage is blocked or damaged: keep working for this visit.
   }
@@ -68,6 +69,7 @@ export const remember = {
   searched: (query: string) => { if (query.trim().length > 1) update(m => ({ searches: toFront(m.searches, query.trim(), 8) })); },
   area: (area: string) => update(() => ({ area })),
   name: (name: string) => update(() => ({ name })),
+  lang: (lang: 'en' | 'sn') => update(() => ({ lang })),
   forgetAll: () => {
     try { window.localStorage.removeItem(KEY); } catch { /* nothing stored */ }
     publish(EMPTY);
