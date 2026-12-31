@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, ReactNode, useState, useSyncExternalStore } from 'react';
+import { codesByWhatsapp } from '../lib/features';
 import { errorText, sendCode, sessionUserId, subscribeSession, verifyCode } from '../lib/market';
 import { international } from '../lib/phone';
 import Dialog from './dialog';
@@ -27,7 +28,7 @@ function SignIn({ onDone, onClose }: { onDone: () => void; onClose: () => void }
   }
 
   return <Dialog title="Sign in" onClose={onClose}>
-    <p>{sent ? `Enter the code we sent by SMS to ${sent}.` : 'We send a code to your phone. No password needed.'}</p>
+    <p>{sent ? `Enter the code we sent by ${codesByWhatsapp ? 'WhatsApp' : 'SMS'} to ${sent}.` : `We send a code to your ${codesByWhatsapp ? 'WhatsApp' : 'phone'}. No password needed.`}</p>
     <form onSubmit={submit}>
       {sent ? <label>Code<input key="code" name="code" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} autoFocus/></label>
         : <label>Phone number<input key="phone" type="tel" autoComplete="tel" required value={phone} onChange={e => setPhone(e.target.value)} placeholder="0771234567"/></label>}

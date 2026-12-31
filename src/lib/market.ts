@@ -1,3 +1,5 @@
+import { codesByWhatsapp } from './features';
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
@@ -98,7 +100,7 @@ async function auth(path: string, body: object) {
 const store = (data: { access_token: string; refresh_token: string; expires_in: number; user: { id: string } }) =>
   setSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + data.expires_in * 1000, user_id: data.user.id });
 
-export const sendCode = (phone: string) => auth('otp', { phone, channel: 'sms', create_user: true });
+export const sendCode = (phone: string) => auth('otp', { phone, channel: codesByWhatsapp ? 'whatsapp' : 'sms', create_user: true });
 export const verifyCode = async (phone: string, token: string) => store(await auth('verify', { phone, token, type: 'sms' }));
 
 let refreshing: Promise<void> | null = null;

@@ -19,7 +19,9 @@ The business identity migration creates shared business profiles, memberships an
 
 ## Phone authentication
 
-Enable Phone authentication and configure an SMS provider in Supabase Auth. For testing, add test phone numbers with fixed codes there; no SMS is sent for them. The onboarding UI sends an SMS OTP and verifies it through Supabase Auth. SMS delivery, supported country coverage, rate limits and costs depend on the provider configured in the Supabase project.
+Enable Phone authentication and configure an SMS provider in Supabase Auth. For testing, add test phone numbers with fixed codes there; no SMS is sent for them. The onboarding UI sends an SMS OTP and verifies it through Supabase Auth. Set `NEXT_PUBLIC_CODE_CHANNEL=whatsapp` to send codes by WhatsApp instead; Supabase supports this through Twilio only, and Twilio needs an approved WhatsApp sender. SMS delivery, supported country coverage, rate limits and costs depend on the provider configured in the Supabase project.
+
+Keep **Enable phone confirmations** on. With it off, Supabase accepts a number without a code, so anyone could sign in as someone else. Raise the code expiry from 60 seconds to 300, because messages can arrive late. Remove the test numbers before launch.
 
 ## Marketplace
 

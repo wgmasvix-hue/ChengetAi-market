@@ -103,7 +103,7 @@ export default function BusinessReviewList({ data, kind, onChange }: { data: Bus
           <p>{listing?.phone ? digits(listing.phone) === digits(x.person.phone) ? <span className="tag">Their number matches the listing</span>
             : <>The listing shows <a href={`tel:${listing.phone.replace(/ /g, '')}`}>{listing.phone}</a>. Call it to confirm this person.</> : 'The listing has no phone number. Visit or ask for proof before you approve.'}</p>
           {x.evidence && <p className="description">“{x.evidence}”</p>}
-          <p>{roles[x.role]}{x.phone_checked ? ', number confirmed by SMS' : ', number not confirmed'}</p>
+          <p>{roles[x.role]}{x.phone_checked ? ', number confirmed by code' : ', number not confirmed'}</p>
           <PersonContact person={x.person} message={`Hello ${x.person.name}, this is ChengetAi Market about your claim for ${x.name}.`}/>
           <div className="contact"><button className="button primary" disabled={busy} onClick={() => setOpen(x.id)}>Check and approve</button><button className="button" disabled={busy} onClick={() => reject(x, x.id, 'Why? The person will see this.')}>Reject</button></div>
           {form(x.id, x, listing, x)}
