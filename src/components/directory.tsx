@@ -5,9 +5,12 @@ import Link from 'next/link';
 import { ArrowRight, MapPin, Megaphone, Heart, MessageCircleQuestion, Phone, Plus, Search, ShoppingBag, Store, X } from 'lucide-react';
 import AlertCount from './alert-count';
 import BusinessCard from './business-card';
+import Carousel from './carousel';
+import CategoryCarousel from './category-carousel';
 import CategoryIcon from './category-icon';
 import DealsSection from './deals-section';
 import InstallApp from './install-app';
+import ItemCard from './item-card';
 import RequestForm from './request-form';
 import AdSlot from './ad-slot';
 import AreaOptions from './area-options';
@@ -18,7 +21,8 @@ import { businessPlace, categories, slugOf, type Business } from '../lib/busines
 import type { Ad } from '../lib/ads';
 import { advertiseHref } from '../lib/phone';
 import { onlineSubmissions, showPreviews } from '../lib/features';
-import { signOut } from '../lib/market';
+import { signOut, type Item } from '../lib/market';
+import { categoryPath } from '../lib/market-categories';
 import { remember, useMemory } from '../lib/memory';
 import { LanguageButton, useLanguage } from '../lib/language';
 import { searchWords } from '../lib/shona';
@@ -28,7 +32,7 @@ const PAGE = 12;
 let last = { query: '', category: '', phoneOnly: false, limit: PAGE };
 const searchText = (b: Business) => [b.name, b.cat, businessPlace(b), b.detail, b.address, b.description, searchWords[b.cat]].join(' ').toLowerCase();
 
-export default function Directory({ businesses, ad }: { businesses: Business[]; ad: Ad | null }) {
+export default function Directory({ businesses, ad, items }: { businesses: Business[]; ad: Ad | null; items: Item[] }) {
   const byName = (names: string[]) => names.flatMap(name => businesses.find(b => b.name === name) ?? []);
   const memory = useMemory();
   const { t, label } = useLanguage();
@@ -48,6 +52,11 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
     // Businesses people can reach today come first.
     return [...businesses.filter(b => b.phone), ...businesses.filter(b => !b.phone)].filter(b => inPlace(b.hub, area) && (!category || b.cat === category) && (!phoneOnly || b.phone) && words.every(w => searchText(b).includes(w)));
   }, [area, businesses, category, phoneOnly, query]);
+  // What people type to find a shop may also be for sale here.
+  const forSale = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return items.filter(x => words.every(w => `${x.title} ${x.category}`.toLowerCase().includes(w))).slice(0, 10);
+  }, [items, query]);
   const saved = byName(memory.saved);
   const recent = byName(memory.recent).filter(b => !memory.saved.includes(b.name));
   const count = t(rows.length === 1 ? '{n} business' : '{n} businesses', { n: rows.length });
@@ -93,6 +102,7 @@ export default function Directory({ businesses, ad }: { businesses: Business[]; 
       </section>
 
       <Link className="band to-market" href="/marketplace"><ShoppingBag/><span><b>{t('Marketplace')}</b>{t('Buy and sell with people near you')}</span><ArrowRight/></Link>
+      <div className="band market-strip">{forSale.length ? <><h2>{t('For sale')}</h2><Carousel label={t('For sale')}>{forSale.map(x => <ItemCard key={x.id} item={x}/>)}</Carousel></> : <CategoryCarousel href={categoryPath}/>}</div>
 
       <AdSlot ad={ad}/>
 

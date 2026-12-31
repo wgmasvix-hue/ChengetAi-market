@@ -323,6 +323,32 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--gree
 .button .badge{position:static;color:#fff}
 .market .lead a{color:var(--green);font-weight:700}
 .market>[role=status]{margin-bottom:12px}
+@media(min-width:721px){.items{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 .examples .item{border-style:dashed}
 .examples .item:hover{border-color:var(--line)}
-@media(min-width:721px){.items{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.carousel{position:relative}
+.carousel ul{display:flex;gap:12px;margin:0 calc(var(--gutter)*-1);padding:4px var(--gutter) 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--gutter);scrollbar-width:none;list-style:none}
+.carousel ul::-webkit-scrollbar{display:none}
+.carousel li{flex:0 0 clamp(116px,34vw,164px);scroll-snap-align:start}
+.carousel li:has(.item){flex-basis:clamp(148px,43vw,210px)}
+.carousel>button{position:absolute;top:calc(50% - 26px);display:none;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--forest)}
+.carousel .back{left:-12px}
+.carousel .on{right:-12px}
+@media(hover:hover) and (min-width:721px){.carousel>button{display:grid}}
+.carousel>button:disabled{visibility:hidden}
+.steps+.button{margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.carousel ul{scroll-behavior:smooth}}
+.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 14px/1.3 var(--text);text-align:left;text-decoration:none}
+.tile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--leaf)}
+.tile span{display:block;padding:8px 10px}
+.tile:hover{border-color:var(--green)}
+.tile[aria-pressed=true],.tile[aria-current]{border-color:var(--forest);background:var(--forest);color:#fff}
+.market-strip{padding-block:0 8px;background:#fbf3dc}
+.shop-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--forest);color:#fff}
+.shop-hero>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.shop-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,40,28,.9),rgba(13,40,28,.62))}
+.shop-hero h1{color:#fff}
+.credits{display:grid;gap:12px;padding:0;list-style:none}
+.credits li{display:flex;align-items:center;gap:12px}
+.credits img{flex:none;border-radius:8px}
+.market-strip h2{margin:0;padding:4px 0;font-size:18px}

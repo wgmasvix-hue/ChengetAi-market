@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, Search, Share2, X } from 'lucide-react';
 import { inPlace, placeName } from '../lib/areas';
 import { onlineSubmissions } from '../lib/features';
 import { useLanguage } from '../lib/language';
-import { errorText, market, marketCategories, type Item } from '../lib/market';
+import { errorText, market, type Item } from '../lib/market';
+import { categoryPath, marketPhoto, sellPath } from '../lib/market-categories';
+import { siteUrl } from '../lib/site';
 import type { Ad } from '../lib/ads';
 import { advertiseHref } from '../lib/phone';
 import AdSlot from './ad-slot';
 import AreaOptions from './area-options';
-import CategoryIcon from './category-icon';
+import CategoryCarousel from './category-carousel';
 import ExampleItems from './example-items';
 import ItemCard from './item-card';
 import RequestForm from './request-form';
@@ -31,9 +33,10 @@ function browseLocal(local: Item[], f: Filters) {
   return f.sort === 'low' ? found.sort((a, b) => a.price - b.price) : found;
 }
 
-export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | null }) {
+export default function MarketFront({ local, ad, category }: { local: Item[]; ad: Ad | null; category?: string }) {
   const { t, label } = useLanguage();
-  const [filters, setFilters] = useState(last);
+  const base = category ? { ...start, category } : start;
+  const [filters, setFilters] = useState(category ? base : last);
   const [offset, setOffset] = useState(0);
   const [online, setOnline] = useState<Item[] | null>(null);
   const [ending, setEnding] = useState<Item[]>([]);
@@ -41,7 +44,7 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [asking, setAsking] = useState(false);
-  useEffect(() => { last = filters; }, [filters]);
+  useEffect(() => { if (!category) last = filters; }, [category, filters]);
   const set = (change: Partial<Filters>) => { setFilters({ ...filters, ...change }); setOffset(0); };
 
   useEffect(() => {
@@ -66,7 +69,7 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
   useEffect(() => { if (onlineSubmissions) browse({ ...start, sale: 'auction', sort: 'ending' }).then(x => setEnding(x.slice(0, 4)), () => {}); }, []);
 
   const items = onlineSubmissions ? online : browseLocal(local, filters);
-  const filtered = Boolean(filters.query || filters.category || filters.area || filters.sale);
+  const filtered = Boolean(filters.query || filters.category !== base.category || filters.area || filters.sale);
   const empty = !onlineSubmissions && local.length === 0;
   const steps = onlineSubmissions
     ? [['Post it', 'Add photos and a price, or let people bid. We check it first.'], ['Buyers contact you', 'They ask for your number, or place bids until the time ends.'], ['Meet and pay', 'Meet in a public place. The buyer checks the item and pays you directly.']] as const
@@ -75,29 +78,33 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
   return <>
     <main>
     <section className="band shop-hero">
-      <h1>{t('Buy and sell around Harare')}</h1>
+      <img src={marketPhoto('market')} alt="" width={880} height={550} fetchPriority="high"/>
+      <h1>{category ? t('{type} around Harare', { type: label(category) }) : t('Buy and sell around Harare')}</h1>
       <p>{t('From chickens to chairs. Deal directly with people near you, with no fees.')}</p>
       {!empty && <form className="search" role="search" onSubmit={e => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
         <Search/><input type="search" enterKeyHint="search" aria-label={t('Search items')} maxLength={100} value={filters.query} onChange={e => set({ query: e.target.value })} placeholder={t('Maize, chairs, phone…')}/>
       </form>}
       <div className="share">
-        <Link className="button primary" href="/marketplace/sell"><Plus/> {t('Sell something')}</Link>
+        <Link className="button primary" href={category ? sellPath(category) : '/marketplace/sell'}><Plus/> {t('Sell something')}</Link>
         <button className="button" onClick={() => setAsking(true)}>{t('Ask for something')}</button>
       </div>
     </section>
 
     <AdSlot ad={ad}/>
     <div className="market">
-      {empty ? <><div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p></div><ExampleItems/></> : <>
-        <div className="chips scroll" role="group" aria-label={t('Type of item')}>
-          {marketCategories.map(x => <button key={x} aria-pressed={filters.category === x} onClick={() => set({ category: filters.category === x ? '' : x })}><CategoryIcon category={x}/> {label(x)}</button>)}
-        </div>
+      {empty ? <>
+        <h2>{t('What do you want to sell?')}</h2>
+        <CategoryCarousel picked={category} href={sellPath}/>
+        <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p></div>
+        <ExampleItems/>
+      </> : <>
+        <CategoryCarousel picked={filters.category} {...(category ? { href: categoryPath } : { onPick: (x: string) => set({ category: x }) })}/>
         <div className="toolbar">
           <select aria-label={t('How it is sold')} value={filters.sale} onChange={e => set({ sale: e.target.value })}><option value="">{t('All prices')}</option>
             {onlineSubmissions ? <><option value="auction">Open for bids</option><option value="fixed">{t('Fixed price')}</option></> : <option value="offers">{t('Open to offers')}</option>}</select>
           <select aria-label={t('Area')} value={filters.area} onChange={e => set({ area: e.target.value })}><option value="">{t('All areas')}</option><AreaOptions used={onlineSubmissions ? undefined : local.map(x => x.area)}/></select>
           <select aria-label={t('Sort')} value={filters.sort} onChange={e => set({ sort: e.target.value })}><option value="new">{t('Newest')}</option>{onlineSubmissions && <option value="ending">Ending soon</option>}<option value="low">{t('Lowest price')}</option></select>
-          {filtered && <button className="text-button" onClick={() => set(start)}><X/> {t('Clear')}</button>}
+          {filtered && <button className="text-button" onClick={() => set(base)}><X/> {t('Clear')}</button>}
         </div>
         {!filtered && filters.sort === 'new' && ending.length > 0 && (items?.length ?? 0) > 6 && <><h2>Bidding ends soon</h2><ul className="items">{ending.map(x => <ItemCard key={x.id} item={x}/>)}</ul></>}
         <h2>{t(filtered ? 'Items found' : 'All items')}</h2>
@@ -111,11 +118,12 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
 
       <h2>{t('How selling works')}</h2>
       <ol className="steps">{steps.map(([title, text]) => <li key={title}><b>{t(title)}</b><span>{t(text)}</span></li>)}</ol>
+      <a className="button wide" href={`https://wa.me/?text=${encodeURIComponent(`${t('Buy and sell around Harare')}:\n${siteUrl}${category ? categoryPath(category) : '/marketplace'}`)}`} target="_blank" rel="noopener noreferrer"><Share2/> {t('Tell friends on WhatsApp')}</a>
       <h2>{t('Stay safe')}</h2>
       <ul className="safety">{(['Never send money before you have seen the item.', 'Meet in a busy public place, in daylight.', 'Never share a code that was sent to your phone.', 'We never handle money or delivery, and we never ask you to pay us.'] as const).map(x => <li key={x}>{t(x)}</li>)}</ul>
     </div>
     </main>
-    <footer className="band"><b>ChengetAi Marketplace</b><a href={advertiseHref} target="_blank" rel="noopener noreferrer">{t('Advertise with us')}</a><Link href="/">{t('Find a local business')}</Link></footer>
+    <footer className="band"><b>ChengetAi Marketplace</b><a href={advertiseHref} target="_blank" rel="noopener noreferrer">{t('Advertise with us')}</a><Link href="/">{t('Find a local business')}</Link><Link href="/marketplace/photos" prefetch={false}>{t('Photo credits')}</Link></footer>
     {asking && <RequestForm item={filters.query} area={filters.area} onClose={() => setAsking(false)}/>}
   </>;
 }

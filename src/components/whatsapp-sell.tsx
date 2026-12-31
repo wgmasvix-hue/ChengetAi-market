@@ -2,10 +2,11 @@
 
 import AreaOptions from './area-options';
 import { areas } from '../lib/areas';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Camera, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../lib/language';
 import { marketCategories, money, serviceCategories } from '../lib/market';
+import { categoryFromSlug } from '../lib/market-categories';
 import { remember, useMemory } from '../lib/memory';
 import { international, teamWhatsappHref } from '../lib/phone';
 
@@ -19,6 +20,8 @@ export default function WhatsappSell() {
   const { t, label } = useLanguage();
   const memory = useMemory();
   const [category, setCategory] = useState('');
+  // Category tiles open this form with the type already chosen.
+  useEffect(() => { setCategory(categoryFromSlug(new URLSearchParams(window.location.search).get('type')) ?? ''); }, []);
   const [link, setLink] = useState('');
   const [error, setError] = useState('');
   const service = serviceCategories.includes(category);

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Camera, X } from 'lucide-react';
 import { useSignIn } from './sign-in';
 import { errorText, market, marketCategories, serviceCategories, uploadPhoto } from '../lib/market';
+import { categoryFromSlug } from '../lib/market-categories';
 import { remember, useMemory } from '../lib/memory';
 
 type Photo = { file: File; preview: string; path?: string };
@@ -17,6 +18,8 @@ export default function SellForm() {
   const { signedIn, dialog } = useSignIn();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [category, setCategory] = useState('');
+  // Category tiles open this form with the type already chosen.
+  useEffect(() => { setCategory(categoryFromSlug(new URLSearchParams(window.location.search).get('type')) ?? ''); }, []);
   const [bidding, setBidding] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');

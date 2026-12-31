@@ -37,7 +37,7 @@ export function checkItems(items = localItems) {
   const seen = new Set<string>();
   for (const x of items) {
     const wrong = (why: string) => { throw new Error(`Item "${x.id}": ${why}`); };
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(x.id) || ['sell', 'mine', 'review'].includes(x.id)) wrong('this id cannot be used.');
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(x.id) || ['sell', 'mine', 'review', 'photos', 'category', 'business'].includes(x.id)) wrong('this id cannot be used.');
     if (seen.has(x.id)) wrong('two items have this id.');
     seen.add(x.id);
     if (!marketCategories.includes(x.category)) wrong(`"${x.category}" is not a category.`);
