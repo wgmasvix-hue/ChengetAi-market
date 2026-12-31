@@ -12,6 +12,7 @@ import { advertiseHref } from '../lib/phone';
 import AdSlot from './ad-slot';
 import AreaOptions from './area-options';
 import CategoryIcon from './category-icon';
+import ExampleItems from './example-items';
 import ItemCard from './item-card';
 import RequestForm from './request-form';
 
@@ -87,7 +88,7 @@ export default function MarketFront({ local, ad }: { local: Item[]; ad: Ad | nul
 
     <AdSlot ad={ad}/>
     <div className="market">
-      {empty ? <div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p></div> : <>
+      {empty ? <><div className="empty"><b>{t('No items yet')}</b><p>{t('We are just starting. Be the first to sell something.')}</p></div><ExampleItems/></> : <>
         <div className="chips scroll" role="group" aria-label={t('Type of item')}>
           {marketCategories.map(x => <button key={x} aria-pressed={filters.category === x} onClick={() => set({ category: filters.category === x ? '' : x })}><CategoryIcon category={x}/> {label(x)}</button>)}
         </div>
